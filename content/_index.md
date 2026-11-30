@@ -5,7 +5,7 @@ type = "docdock"
 
 # Trinhism Wiki Hub
 
-Welcome to the central documentation hub for **Trinhism** software applications. This wiki contains comprehensive technical specifications, setup workflows, and operational guides designed to help you configure, integrate, and master your financial utilities, lifestyle platforms, and interactive applications.
+Welcome to the central documentation hub for **Trinhism** software applications. This wiki contains comprehensive technical specifications, setup workflows, and operational guides designed to help you configure, integrate, and master your financial utilities, home games, lifestyle platforms, and smart-display applications.
 
 Use the sidebar navigation or the quick links below to explore the documentation.
 
@@ -29,13 +29,13 @@ Use the sidebar navigation or the quick links below to explore the documentation
   <img src="/wiki/images/financewidget-logo.png" alt="FinanceWidget Logo" width="100" />
 </p>
 
-## FinanceWidget
-**FinanceWidget** is a lightweight, borderless Windows desktop widget runtime designed to display real-time stock, ETF, and portfolio charts. By injecting custom CSS and coordinate-based DOM cleanups into WebView2 sandboxes, it isolates stock details from Google Finance to render a clean visual overlay on your workspace.
+## FinanceWidget (`v1.0.0`)
+**FinanceWidget** is a lightweight, borderless Windows desktop widget runtime built on `.NET 10` WPF and Microsoft Edge WebView2 (MIT License). By injecting custom DOM cleanup scripts into isolated WebView2 containers, it strips away clutter and persistent watchlist buttons from Google Finance to render clean stock, ETF, index, and crypto charts right on your desktop.
 
-*   🚀 **[Getting Started](/wiki/financewidget/getting-started/)**: WebView2 prerequisites, system tray controller guide, and adding ticker parameters.
-*   ⚙️ **[Core Concepts & Layouts](/wiki/financewidget/core-concepts/)**: WebView2 DOM scripts, local state serialization (`appsettings.json`), and dividend portfolio setups.
-*   🎨 **[Customization & Modules](/wiki/financewidget/customization-modules/)**: Borderless HUD toggle, bulk transaction CSV importing, and debt snowball visual charts.
-*   🔍 **[Troubleshooting & FAQ](/wiki/financewidget/troubleshooting-faq/)**: Recovery steps for frozen charts, broken tickers, config corruption, and startup launch settings.
+*   🚀 **[Getting Started](/wiki/financewidget/getting-started/)**: WebView2 prerequisites, system tray controls, Popular Ticker Lookup, and adding ticker symbols.
+*   ⚙️ **[Core Concepts & Layouts](/wiki/financewidget/core-concepts/)**: WebView2 DOM cleanup & watchlist stripping, After Hours scroll correction, refresh controls, and local persistence (`appsettings.json`).
+*   🎨 **[Customization & Modules](/wiki/financewidget/customization-modules/)**: Borderless HUD mode (`Hide Title Bars`), Google account sign-in, ticker exchange syntax, and in-app release notes / updates.
+*   🔍 **[Troubleshooting & FAQ](/wiki/financewidget/troubleshooting-faq/)**: Recovery steps for frozen widgets, invalid ticker formats, hidden title bars, and startup launch setup.
 
 ---
 
@@ -46,6 +46,31 @@ Use the sidebar navigation or the quick links below to explore the documentation
 *   ⚙️ **[Core Mathematical Concepts](/wiki/401k/core-concepts/)**: Match forfeiture mechanics, the 4-Phase Strategy, and zero-shortfall whole-integer step-up math.
 *   🧠 **[Features & Strategy Options](/wiki/401k/features-strategies/)**: Option 1 Match Protector vs Option 2 Exact Decimal Glide, Custom Pace benchmarks, and JSON export/import.
 *   🔍 **[Troubleshooting & FAQ](/wiki/401k/troubleshooting-faq/)**: Handling mid-year raises, bonus timing windows, true-up rules, and data privacy.
+
+---
+
+## 💰 Bonus Calculator
+**Bonus & 401(k) Take-Home Calculator** (`/app/bonus/`) is a 100% client-side financial modeling app built to project exact net bonus cash, payroll tax withholdings, Traditional and Roth 401(k) deferrals, and corporate matching before payout day.
+
+*   🚀 **[Getting Started](/wiki/bonus/getting-started/)**: Configuring the 6 core salary/modifier/401(k) fields, expanding Tax & Match assumptions, and acting on Unclaimed Match alerts.
+*   ⚙️ **[Payroll Waterfall & Tax Math](/wiki/bonus/core-concepts/)**: Formulas for Eligible Bonus Salary, `22%` Federal + State supplemental withholding, FICA (`6.2%` SS / `1.45%` Medicare) on gross bonus, Roth clamping, and a worked scenario.
+*   🧠 **[Features, Matrix & FAQ](/wiki/bonus/features-workflows/)**: Interactive `0%–25%` 401(k) Comparison Matrix, hover formula popovers, `Show Math` inline mode, JSON scenario backups, and pairing with the 401(k) Optimizer.
+
+---
+
+## 🃏 Poker Tournament Director
+**Poker Tournament Director** (`/app/poker/tournament/`) is a 100% client-side home game dashboard for managing buy-ins, rebuys, add-ons, real-time prize pools, custom blind schedules with Web Audio / text-to-speech announcements, and full-screen TV Theater Mode.
+
+*   🚀 **[Getting Started](/wiki/pokertournament/getting-started/)**: Launching the dashboard, setting up player rosters and chip stacks, and starting the tournament clock.
+*   🧠 **[Features & Capabilities](/wiki/pokertournament/features/)**: Dynamic blind timers, automated audio warnings, payout balancing, Theater Mode casting, and portable JSON configs.
+
+---
+
+## 💵 Cash Game Bank Engine
+**Cash Game Bank Engine** (`/app/poker/cash/`) is a client-side zero-cash-upfront IOU ledger and settlement calculator for home cash games—tracking buy-ins, reloads, real-time table audits, and peer-to-peer or host-centric clearing with Venmo and PayPal QR links.
+
+*   🚀 **[Getting Started](/wiki/pokercash/getting-started/)**: Managing player pools, recording buy-ins and cash-outs, and computing end-of-night payouts.
+*   🧠 **[Features & Capabilities](/wiki/pokercash/features/)**: IOU credit ledger, optimal settlement routing, pre-filled Venmo/PayPal links & QRs, and chip value matrices.
 
 ---
 
@@ -63,11 +88,11 @@ Use the sidebar navigation or the quick links below to explore the documentation
 ---
 
 ## 🎮 Trivia Arena
-**Trivia Arena** is a premium, broadcast-grade, self-contained Trivia Gameshow Arena for living-room TV casting, corporate events, and competitive game nights. Live questions are generated automatically via Trinhism Cloud AI powered by **Google Gemini** (no API key required), backed by an extensive **300+ question verified offline deck** and a dynamic game duration estimator.
+**Trivia Arena** is a broadcast-grade, self-contained Trivia Gameshow Arena for living-room TV casting, corporate events, and competitive game nights. Live questions are generated automatically via hardened Trinhism Cloud AI powered by **Google Gemini** (no API key required), backed by an extensive **300+ question verified offline deck** and enforced Jeopardy negative scoring in Grid Board mode.
 
 *   🚀 **[Getting Started](/wiki/triviaarena/getting-started/)**: Setup walkthrough, configuring 2–6 team rosters, selecting board modes (Jeopardy Grid vs Gauntlet), and calibrating match duration.
-*   🧠 **[Gameplay Mechanics & Host Guide](/wiki/triviaarena/gameplay-mechanics/)**: Board selection, turn countdowns, the 50% steal mechanic, streak multipliers, synthesized Web Audio FX, keyboard hotkeys, and podium analytics.
-*   🤖 **[AI Integration & Architecture](/wiki/triviaarena/ai-providers/)**: How Trinhism Cloud AI automatically powers Gemini out of the box, the 300+ question offline deck, and optional BYOK key setup (Groq, OpenAI, Ollama).
+*   🧠 **[Gameplay Mechanics & Host Guide](/wiki/triviaarena/gameplay-mechanics/)**: Hot Seat Turn Spotlights, enforced `+pts / -pts` Jeopardy scoring, the 50% steal window (`S` pass), streaks, synthesized Web Audio FX, and hotkeys.
+*   🤖 **[AI Integration & Architecture](/wiki/triviaarena/ai-providers/)**: How `/api/trivia` automatically powers Gemini out of the box, the 300+ question offline deck, and optional BYOK key setup (Groq, OpenAI, Ollama).
 
 ---
 
@@ -76,11 +101,11 @@ Use the sidebar navigation or the quick links below to explore the documentation
 </p>
 
 ## Where to Eat (`eat.trinhism.com`)
-**Where to Eat** is a mobile-first Progressive Web App (PWA) food roulette designed to cure dining indecision. Powered by Google Places (New) API with a zero-cost basic-tier field masking architecture, physical device shake detection, slot-reel cycling, and instant turn-by-turn navigation deep links.
+**Where to Eat** (`v0.2.3`) is a mobile-first Progressive Web App (PWA) food roulette designed to cure dining indecision. Powered by Google Places (New) API with a zero-cost Pro-tier field masking architecture, 18 cuisine categories, persistent **No Fast Food** filtering, **Starred Places** with **20-pin Google Maps Shortlist export**, shake detection, and 1-tap navigation deep links.
 
-*   🚀 **[Getting Started](/wiki/wheretoeat/getting-started/)**: PWA home screen installation, GPS vs manual location overrides, 17 cuisine filters, and spinning via touch, shake, or Spacebar.
-*   🧠 **[Features & Roulette Mechanics](/wiki/wheretoeat/features-mechanics/)**: Slot-reel candidate cycling, session anti-repeat memory, accelerometer shake detection, food truck classification heuristics, and deep links.
-*   ⚙️ **[Architecture & Google Places API](/wiki/wheretoeat/architecture-api/)**: Zero-cost field masking, Google Places (New) dynamic SDK loading, Table A type mapping, Service Worker offline caching, and Cloudflare Pages deployment.
+*   🚀 **[Getting Started](/wiki/wheretoeat/getting-started/)**: PWA home screen/Dock installation, GPS vs manual locations, `5/10/15 mi` radius, 18 cuisine filters, `No Fast Food`, Starred Places, and URL deep links.
+*   🧠 **[Features & Roulette Mechanics](/wiki/wheretoeat/features-mechanics/)**: Slot-reel candidate cycling & 30-min cache, Starred Places `.csv`/`.md` & Maps Shortlist exports, Fine Dining combos, accelerometer shake, accessibility, and deep links.
+*   ⚙️ **[Architecture & Google Places API](/wiki/wheretoeat/architecture-api/)**: Zero-cost Pro-tier field masking, Service Worker query-stripped offline caching, `_headers` security policies, and `npm test` CI SKU guardrails.
 
 ---
 
@@ -89,12 +114,12 @@ Use the sidebar navigation or the quick links below to explore the documentation
 </p>
 
 ## Ambiently (`dashboard.trinhism.com`)
-**Ambiently** is an open-source, self-hosted, offline-first smart display and family command center PWA built as a privacy-first alternative to commercial wall displays. Combine multi-canvas freeform corkboards, smart sticky notes, multi-iCal calendars, family chores & rewards, 7-day meal planning with recipe scraping, and multi-source photo slideshows across tablets, Docker servers, and Raspberry Pi kiosks.
+**Ambiently** (`v0.8.13`) is an open-source (AGPLv3), self-hosted, offline-first smart display and family command center PWA built as a privacy-first alternative to commercial wall displays. Combine multi-canvas freeform corkboards (with True `9:16` Portrait layouts, Canvas Swipes, `Ctrl+Z` Layout Undo, Time-of-Day Scheduling, Per-Room Filtering, and Idle Photo/Canvas Screensavers), **Multi-Board Kanban**, **Home Lab / Home Assistant / Now Playing**, smart sticky notes, multi-iCal + Local Family Events calendars, family chores & rewards, 7-day meal planning, Kitchen Multi-Timers, Markets/Sports, and multi-source photo frames across tablets, hardened Docker servers, and Raspberry Pi kiosks.
 
-*   🚀 **[Getting Started](/wiki/ambiently/getting-started/)**: Instant PWA installation, multi-canvas corkboard navigation, household profiles, PIN security, OLED Night Mode, and 3-tier local/cloud backups.
-*   🧠 **[Widgets, Chores & Meal Planner](/wiki/ambiently/widgets-household/)**: Smart sticky notes, Google Photos/Plex/NAS photo frames, calendars, Readability RSS reader, family chore & reward ledger, meal planner, and Mobile Companion.
-*   🐳 **[Docker & Raspberry Pi Kiosk](/wiki/ambiently/docker-raspberry-pi/)**: Self-hosting the ~55 MB multi-arch (`amd64`/`arm64`) container on NAS/home servers and building an auto-booting Raspberry Pi 4/5 wall kiosk.
-*   ⚙️ **[Architecture & Tech Stack](/wiki/ambiently/architecture-tech/)**: Local-first Dexie.js IndexedDB stores, unified Cloudflare Edge & Node 22 proxy endpoints, SSRF protections, and 24/7 kiosk rendering optimizations.
+*   🚀 **[Getting Started](/wiki/ambiently/getting-started/)**: PWA installation & Starter Blueprints, `9:16` Portrait mode, Canvas Swipes & Scheduling, Per-Room Filtering, Idle Screensaver, PBKDF2 PIN Lock, OLED Night Mode, and 3-tier local/cloud persistence.
+*   🧠 **[Widgets, Kanban, Chores & Meals](/wiki/ambiently/widgets-household/)**: Smart notes, Google Photos/Plex/NAS photo frames, Calendars (+ Family Events), Weather (`12h` precip + NOAA/NWS alerts), AQI/Sun/Moon, Markets, Sports, Daily Discovery, Home Lab & HA, Now Playing, Kitchen Multi-Timer, Check-Ins, Guest Wi-Fi QR, Chalkboard, Soundscapes, Project Board (Kanban), Chore Engine, Meal Planner, and Mobile Companion.
+*   🐳 **[Docker & Raspberry Pi Kiosk](/wiki/ambiently/docker-raspberry-pi/)**: Self-hosting the hardened read-only ~55 MB multi-arch (`amd64`/`arm64`) container (`AMBIENTLY_ALLOW_PRIVATE_FEEDS`, `AMBIENTLY_API_KEY`, `AMBIENTLY_TRUST_PROXY`) and building landscape or rotated portrait Raspberry Pi 4/5 wall kiosks.
+*   ⚙️ **[Architecture & Tech Stack](/wiki/ambiently/architecture-tech/)**: Local-first Dexie.js (`13` IndexedDB stores), Supabase 19-table RLS with incremental sync, GPU-composited `translate3d` drag, `11` unified `/api/*` proxies, and `addressGuard` SSRF protection.
 
 ---
 

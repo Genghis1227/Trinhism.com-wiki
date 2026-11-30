@@ -5,7 +5,7 @@ weight = 10
 
 # Getting Started with Ambiently
 
-This guide covers launching Ambiently as an instant Progressive Web App (PWA), customizing your multi-canvas corkboard workspace, configuring household profiles and kiosk security, and setting up reliable local or cloud backups.
+This guide covers launching Ambiently as an instant Progressive Web App (PWA), choosing starter blueprints and portrait layouts, navigating via swipes and schedules, configuring household profiles and kiosk security, and setting up reliable local or cloud backups.
 
 ---
 
@@ -14,7 +14,7 @@ This guide covers launching Ambiently as an instant Progressive Web App (PWA), c
 Choose whichever setup model fits your hardware:
 
 ### Option A: Instant Web PWA (Zero Setup)
-1. Open **[https://dashboard.trinhism.com](https://dashboard.trinhism.com)** on an iPad, Android tablet, Fire HD, smart display, or desktop browser.
+1. Open **[https://dashboard.trinhism.com](https://dashboard.trinhism.com)** on an iPad, Android tablet, Fire HD, vertical wall monitor, smart display, or desktop browser.
 2. Select **Install App** or **Add to Home Screen** in your browser menu.
 3. Ambiently launches in fullscreen kiosk mode and boots in `0ms` directly from browser storage (`IndexedDB`)—even if home Wi-Fi temporarily drops.
 
@@ -25,60 +25,66 @@ Prefer hosting everything on your home server, Synology/Unraid NAS, or a wall-mo
 
 ---
 
-## 2. Navigating & Customizing Your Corkboard Canvases
+## 2. Navigating, Scheduling & Customizing Your Canvases
 
-Every board in Ambiently operates as a freeform interactive corkboard where Live Widgets and Sticky Notes share normalized coordinates.
+Every board in Ambiently operates as a freeform interactive corkboard where Live Widgets and Sticky Notes share normalized coordinates (`xRatio`, `yRatio`, `wRatio`, `hRatio`).
 
-### Multi-Tab Navigation Dock & Carousel
-*   **4-Edge Dock Placement**: Anchor the glassmorphic Navigation Dock to the **Left, Right, Top, or Bottom** edge of your display in Settings.
-*   **Keyboard Shortcuts**: Press **`1`–`9`** or **`0`** to jump directly to Canvases 1–10, and press **`\`** (Backslash) to toggle hiding or showing the toolbar.
-*   **Compact Horizontal Pop-Out Panels**: Secondary actions stay uncluttered inside expandable horizontal pop-out bars so controls never clip on smaller screens:
+### Starter Canvas Blueprints & Multi-Board Dock
+*   **Up to 10 Independent Canvases**: Create boards via `+` in the Navigation Dock or Settings with **29 Lucide icons**, `▲`/`▼` tab reordering, and a **Default Home Board** badge.
+*   **1-Tap Starter Blueprints**: Launch either a **Blank Canvas** or a pre-arranged blueprint—**Family Command**, **Kitchen & Meals**, or **Ambient Photo Gallery** (also shown directly on empty canvases across Desktop and Mobile Companion)—automatically inheriting your household Weather location and Calendar `.ics` feeds.
+*   **4-Edge Dock Placement & Shortcuts**: Anchor the glassmorphic Navigation Dock to the **Left, Right, Top, or Bottom** edge of your display. Press **`1`–`9`** or **`0`** to jump directly to Canvases 1–10, and **`\`** (Backslash) to hide or show the toolbar.
+*   **Compact Horizontal Pop-Out Panels**:
     *   **`+` Add Menu**: Create a **New Sticky Note**, **Add Widget Tile**, or **Create New Canvas**.
-    *   **Auto-Organize (`Wand2`)**: Arrange tiles cleanly with one click (with **Undo Layout** support).
-    *   **Quick Utilities**: Access **Night Mode**, **Fullscreen**, **Refresh / Apply Update**, **Hide Toolbar**, and the **Quick Start Tour** right next to the **Settings / Lock** button.
-*   **Automated Tab Carousel**: Configure automatic canvas rotation intervals (`15s`, `30s`, `45s`, `1m`, `2m`) for passive wall displays. Touching or clicking anywhere on the screen temporarily pauses the carousel for 20 seconds.
+    *   **Auto-Organize (`Wand2`)**: Reflow overlapping items cleanly using **Smart Bento Grid**, **Keep Sizes & Pack**, or **Split Zones** (including multi-step **Undo**).
+    *   **Quick Utilities (`SlidersHorizontal`)**: Trigger **Night Mode**, **Fullscreen**, **Refresh / Apply Update**, or **Hide Toolbar** right above the always-visible **Settings / Lock** gear.
 
-### Creating Boards & Per-Canvas Themes
-*   Create up to **10 independent boards** (e.g., *Morning Briefing*, *Family Board*, *Photo Gallery*) with **30 selectable Lucide icons**, `▲`/`▼` tab reordering, and a selectable **Default Home Board** badge.
-*   Customize each board independently with presets—**Midnight Slate Dots**, **Warm Tactile Cork**, **OLED Pitch Black**, **Nordic Aurora**, or **Architect Blueprint Grid**—or upload a **Custom 4K Local Wallpaper** (`3840×2160`) stored offline in IndexedDB and tune its dark contrast veil from **`0%` to `90%`**.
+### True Portrait (`9:16`) Wall Display Support
+Desktop portrait monitors (`>= 768px` with `height > width`, or rotated `720×1280` displays with persisted device-local Desktop View) automatically adapt:
+*   Starter blueprints, newly spawned tiles, **Smart Bento Grid**, and **Split Zones** (`68%` widgets above `26%` sticky notes) reflow for vertical `9:16` screens.
+*   Full-screen **Chore Hub**, **Project Board (Kanban)**, **Calendar**, **Meal Planner**, and **Markets** automatically adjust columns using container width observers (`ResizeObserver`).
 
-### Freeform Pinboard Controls & Auto-Organize
-*   **Move, Resize & Rotate**: Drag any tile freely, resize via its bottom-right grip handle (`↘`), rotate smoothly via the top-center handle (`↻`, with a live degree readout, magnetic snap to `0°` within `±2.5°`, and double-click to straighten), or click **Maximize (`⛶`)** to expand a tile to 100% of the canvas.
-*   **Blank-Canvas Context Menu**: Right-click any open canvas area to quickly **Add Single Photo / GIF**, create a **New Sticky Note**, or **Add Widget Tile**.
-*   **Frameless Sticker Mode**: Toggle **Sticker / No Outline Mode** per widget (across *Clock*, *World Clock*, *Clock & Weather*, *Weather*, *Countdown*, *Daily Quotes*, *Photo Frame*, and *Text Box*), or set a global **Default Widget Style** (*Auto*, *Sticker / No Outline*, or *With Borders*) in **Settings → Display & Kiosk**.
-*   **3 Auto-Organize Modes**: Click the **Auto-Organize** wand to reflow overlapping items using **Smart Bento Grid**, **Keep Sizes & Pack**, or **Split Zones** (Live Widgets on the left 63%, Sticky Notes neatly columned on the right 31%), or use **Undo** to revert to your manual layout.
+### Freeform Controls, `Ctrl+Z` Undo & Moving Widgets
+*   **Move, Resize, Rotate & Outside Floating Action Bar**: Drag tiles freely, resize via the bottom-right grip (`↘`), and spin smoothly to `360°` via the top-center handle (`↻`, magnetic snap within `±2.5°`, double-click to straighten). Each widget's hover action bar (`Rotate`, `Settings`, `Layers`, `Maximize`, `Remove`) floats **strictly outside the card bounds** so top-right in-widget buttons are never blocked.
+*   **Multi-Step Layout Undo (`Ctrl+Z` / `Cmd+Z`)**: Press `Ctrl+Z` (`⌘Z` on macOS) or click **Undo** in the floating toast or Dock menu to step back up to **20 layout changes** (moves, resizes, rotations, maximizes, or Auto-Organize reflows) on the active canvas.
+*   **Move Widget to Another Canvas**: Right-click a tile (or open **Layers (`Layers`)** / **Tile Settings**) and move it to an existing board—or choose **`+ Move to New Canvas…`**—preserving its widget ID and local `db.vault` secrets while placing it in open space with a quick-jump **`Go to <Canvas>`** toast.
+*   **Safe Delete Confirmation & Trash Recovery**: **Confirm Before Deleting Widgets** (on by default in **Settings → Display & Kiosk**) guards against accidental taps, and deleted notes or widgets remain recoverable for **30 days** in **Trash & Recovery (`Archive`)** (device-local Wi-Fi passwords in `db.vault` are cleared on delete).
+*   **Frameless Sticker Mode**: Toggle **Sticker / No Outline Mode** individually across **20 compatible widgets** (*Clock*, *World Clock*, *Clock & Weather*, *Weather*, *Air Quality*, *Sun & Moon*, *Countdown*, *Kitchen Timer*, *Check-In & Home Rhythms*, *Guest Wi-Fi QR*, *Decision Wheel*, *Live Sports*, *Daily Discovery*, *Chalkboard*, *Soundscape Mixer*, *Home Lab & HA*, *Now Playing*, *Daily Quotes*, *Markets & Watchlist*, *Photo Frame*, and *Text Box*), or set a global **Default Widget Style** (*Auto*, *Sticker / No Outline*, or *With Borders*).
+
+### Swipe Navigation, Carousel, Scheduling & Per-Room Filtering
+*   **Canvas-to-Canvas Swipe Gestures** (`Settings → Display & Kiosk`, enabled by default): Swipe horizontally across empty space, fullscreen widgets, multi-widget boards, Mobile Companion feeds, via two-finger trackpad scroll, or inward from a **`36px` dock-aware edge zone**. When swipe is enabled on an unlocked board, press and hold a tile still for **`~230ms`** to pick up and drag it so horizontal swipes never accidentally nudge widgets.
+*   **Automated Tab Carousel**: Auto-rotate across canvases every `15s`, `30s`, `45s`, `1m`, or `2m` (touching or clicking pauses rotation for 20 seconds).
+*   **Time-of-Day Canvas Scheduling** (`Settings → Display & Kiosk`): Define up to **12 local time windows** (supporting overnight ranges and weekday filters) to surface boards automatically (e.g., *Morning Briefing* at 07:00, *Kitchen & Meals* at 17:00), automatically yielding to Night Mode/screensaver/dialogs and snoozing (`5m`–`60m` or until window ends) when manually switched.
+*   **Per-Display / Per-Room Filtering** (`Settings → Canvases`): Keep every wall tablet signed into one shared household board while configuring a device-local **Room Label**, **This Display's Home Canvas**, and **Visible Canvases** toggles strictly on that physical screen.
 
 ---
 
-## 3. Household Profiles, Kiosk Security & Night Mode
+## 3. Household Profiles, PBKDF2 PIN Lock & Display Polish
 
 ### Global Household Profiles
-Under **Settings → Household**, add `Parent` and `Kid` profiles shared across the Chore Engine and Meal Planner:
-*   Assign calm low-arousal profile colors and preset Lucide icons or custom keyboard emojis.
-*   **Universal Avatar Uploads**: Upload device photos—including iOS 17/18 **`.HEIC` / `.HEIF`** photos decoded client-side via `libheif-js`—and frame them using the interactive circular cropper (pan, `1×`–`3×` zoom, `90°` rotation), automatically exported as crisp `256×256` WebP avatars.
+Under **Settings → Household**, create `Parent` and `Kid` profiles shared across Chores, Check-Ins, Calendar Family Events, Decision Wheel, and Meal Planner:
+*   Pick from calm low-arousal colors and preset icons or custom keyboard emojis.
+*   Upload photos—including iOS 17/18 **`.HEIC` / `.HEIF`** images decoded client-side via `libheif-js`—and frame them with the interactive circular **Avatar Cropper** (`1×`–`3×` zoom, `90°` rotation) into lightweight `256×256` WebP avatars.
 
 ### Kid-Proof 4-Digit PIN Lock
-*   Protect wall tablets from accidental edits by enabling a **SHA-256 hashed 4-digit PIN** (requiring double-entry confirmation when setting or changing so masked digits cannot be mistyped).
-*   When active, dragging/editing widgets is locked and opening **Settings**, **Household Sharing**, **Parent Chore Drawer**, or **Plex Pairing** prompts for the PIN (re-locking automatically upon exit).
-*   Device-local PINs stay isolated from Cloud Sync payloads. If signed into Cloud Sync and a PIN is forgotten, use **Forgot PIN?** to recover access via a verification code emailed to your signed-in account.
+*   Secured with salted **PBKDF2-SHA-256 (`120,000` iterations)** and exponential brute-force cooldowns starting on the 5th wrong entry (with double-entry confirmation when setting/changing PINs).
+*   Locks widget dragging/editing and prompts before opening **Settings**, **Household Sharing**, **Widget/Plex Settings**, **Photo Sources**, **Carousel/Snap**, **Dock Visibility**, **Parent Chore Drawer**, or protected Home Assistant entities (`lock.*`, `cover.*`, `alarm_control_panel.*`), keeping the Settings gear visible with a **corner lock badge**.
+*   Device-local PIN hashes never leave your device (`pinHash` is stripped from Cloud Sync and `.json` exports). If signed into Cloud Sync and locked out, use **Forgot PIN?** on the PIN pad for an email recovery code.
 
-### Hardware Polish: Wake Lock, Density Scaling & Night Mode
-*   **Screen Wake Lock API**: Keeps dedicated tablets and wall screens awake continuously.
-*   **Canvas Display Density**: Scale board tiles independently (`75%`, `100%`, `125%`, `150%`) to fit 1080p tablets, 1440p monitors, or 4K TVs while keeping the Navigation Dock and Settings modals at sharp 100% viewport scale.
-*   **Scheduled Night Mode**: Configure automatic evening dim and morning wake schedules (e.g., `22:00` – `07:00`), or disable **Automatic Night Schedule** to trigger Night Mode manually:
-    *   **OLED Clock Mode**: Pitch-black `#000000` background with a subtle dim red clock that shifts position (`±15px`) every 60 seconds to prevent OLED/LCD image retention while suspending background photo timers and animated media loops.
-    *   **Dim Overlay Mode**: Adjustable contrast veil (`40%`–`95%`). Tap anywhere on the display to wake immediately.
+### Idle Screensaver, Night Mode, GPU Mode & External Links Policy
+*   **Idle Photo / Canvas Screensaver Mode** (`Settings → Display & Kiosk`): Choose an inactivity timeout (`Off`, `5m`, `10m`, `15m`, `30m`) and pick between:
+    *   **Photo Slideshow**: Displays your Shared Board Library in *Single Photo Ken Burns*, *4-Photo Mosaic Collage*, *Scattered Polaroids*, or *Cinematic Filmstrip* with optional pixel-shifting **Floating Clock** and **Local Weather Pill** overlays.
+    *   **Use a Canvas**: Mirrors any configured board edge-to-edge (even canvases hidden from the dock) with the toolbar hidden. Wakes cleanly on any tap or keypress without clicking through to tiles underneath.
+*   **Scheduled Night Mode & Burn-In Protection**: Configure evening sleep and wake schedules (`22:00` – `07:00`) or manual triggers across **OLED Clock Mode** (pitch-black `#000000` with a dim red clock shifting `±15px` every 60s while pausing background polling/video loops) or **Dim Overlay Mode** (`40%`–`95%`).
+*   **Screen Wake Lock & Canvas Density**: Keeps wall screens awake and scales canvas density independently (`75%`, `100%`, `125%`, `150%`) while pinning the Navigation Dock and Settings modals at `100%`.
+*   **Low-Power Kiosk GPU Mode**: Toggle **Reduce Blur & GPU Effects** in **Settings → Display & Kiosk** to disable `backdrop-filter` glass blurs across cards and bars for cool 60fps performance on Raspberry Pi and 4K TVs.
+*   **External Browser Links Policy**: Choose *Auto (Kiosk-Safe)* (hides browser escape links on fullscreen/PIN-locked kiosks in favor of **Open on Phone (QR)**), *Always Allow*, or *Kiosk QR Only*.
 
 ---
 
 ## 4. 3-Tier Persistence, PC Auto-Sync & Cloud Sync
 
-Ambiently guarantees you never lose layouts, notes, chores, or meal plans:
-
-1.  **Tier 1 — Primary Browser Storage (`IndexedDB` via Dexie.js)**: Every change saves immediately to `AmbientlyDB` inside your browser. Zero network connection or external account is required.
-2.  **Tier 2 — Real-Time PC Auto-Sync & `.json` Snapshots**:
-    *   On Chromium desktop browsers, click **PC Auto-Sync** in **Settings → Backup & System** to bind an `ambiently-data.json` file on your local drive via the File System Access API.
-    *   Ambiently stores the handle in IndexedDB, writes debounced snapshots whenever your board changes, and silently re-verifies permissions on reload (or offers 1-click **Reconnect Auto-Sync**).
-    *   Saving `ambiently-data.json` inside **Dropbox, Google Drive, OneDrive, Nextcloud, or Synology Drive** automatically replicates your dashboard across computers via your desktop sync client.
-    *   On Safari, Firefox, iOS, and Android, use 1-click **Export Backup** and **Restore from File** for portable `.json` archives.
-3.  **Tier 3 — Optional Cloud Sync (`Supabase`)**: Sign in via passwordless email code/magic link in **Settings → Backup & System** to enable live multi-device WebSocket sync and **Household Email Invitations**.
+1.  **Tier 1 — Primary Browser Storage (`IndexedDB` via Dexie.js)**: Saves all 13 object stores immediately inside `AmbientlyDB`. Zero network or account required.
+2.  **Tier 2 — Real-Time PC Auto-Sync & `.json` Backups**:
+    *   On Chromium desktop browsers, connect an `ambiently-data.json` file via **Settings → Backup & System** (**File System Access API**) for debounced automatic file snapshots—ideal inside **Dropbox, Google Drive, OneDrive, Nextcloud, or Synology Drive** folders.
+    *   On any OS/browser, use 1-click **Export Backup** and **Restore from File** (including `vault://local-media:*` uploaded images, while excluding sensitive `pinHash` and Wi-Fi/HA credentials).
+3.  **Tier 3 — Optional Cloud Sync (`Supabase`)**: Sign in via passwordless email code/magic link for live WebSocket multi-device sync, incremental dirty-scope pushes, **Household Email Invitations**, and authoritative **Restore from Cloud** semantics (while keeping device-local PINs, Display Room filters, and `db.vault` Wi-Fi/Home Assistant secrets isolated on each device).

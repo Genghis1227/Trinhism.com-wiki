@@ -35,18 +35,27 @@ By combining **Google Account Sign-In** with FinanceWidget's WebView2 sandbox, y
 
 ---
 
-## 📊 Adding Ticker Symbols & Data Sources
+## 📊 Adding Ticker Symbols, Popular Lookup & Updates
 
 FinanceWidget allows you to deploy independent stock, ETF, index, or cryptocurrency trackers.
 
-### Manual Ticker Formatting
-When adding a new widget from the system tray or widget context menu, type the symbol in the exchange-prepended format: `TICKER:EXCHANGE`.
-*   *U.S. Stocks*: `AAPL:NASDAQ` or `MSFT:NASDAQ`
-*   *ETFs*: `SPY:NYSEARCA` or `QQQ:NASDAQ`
-*   *Cryptocurrency*: `BTC-USD` or `ETH-USD`
-*   *Mutual Funds*: `VFIAX:MUTF`
-*   *Market Indices*: `.INX:INDEXSP` (S&P 500) or `.DJI:INDEXDJX` (Dow Jones)
+### Popular Ticker Lookup & Manual Formatting
+When adding a new widget from the system tray or widget context menu:
+*   **One-Tap Suggestions**: Browse curated Stocks, ETFs, and Crypto symbols in the **Popular Ticker Lookup** screen for instant deployment.
+*   **Manual `TICKER:EXCHANGE` Format**: Or enter any symbol directly:
+    *   *U.S. Stocks*: `AAPL:NASDAQ` or `MSFT:NASDAQ`
+    *   *ETFs*: `SPY:NYSEARCA` or `JEPQ:NASDAQ`
+    *   *Cryptocurrency*: `BTC-USD` or `ETH-USD`
+    *   *Mutual Funds*: `VFIAX:MUTF`
+    *   *Market Indices*: `.INX:INDEXSP` (S&P 500) or `.DJI:INDEXDJX` (Dow Jones)
 
 > [!TIP]
 > To find the exact ticker symbol syntax, open [Google Finance](https://www.google.com/finance/) in your web browser, search for the asset, and copy the final path segment from the URL (e.g. `https://www.google.com/finance/quote/NVDA:NASDAQ` -> use `NVDA:NASDAQ`).
+
+---
+
+## 🔔 Release Notes, Updates & Open Source
+
+*   **Check for Updates & Release Notes**: Check for newer GitHub releases or read version-specific release notes from any widget's context menu or the System Tray icon.
+*   **MIT License**: FinanceWidget `v1.0.0` is open-source under the MIT License at [github.com/Genghis1227/FinanceWidget](https://github.com/Genghis1227/FinanceWidget).
 

@@ -26,31 +26,31 @@ To run FinanceWidget and configure your visual trackers, ensure you have:
 Follow these four steps to deploy your first widget module onto your desktop and begin tracking your metrics:
 
 ### Step 1: Install and Launch
-1.  Download the latest release ZIP from the official repository releases.
+1.  Download the latest release ZIP from the **[GitHub Releases](https://github.com/Genghis1227/FinanceWidget/releases)** page.
 2.  Extract the archive to a local folder (e.g., `C:\Users\<Username>\FinanceWidget\`).
-3.  Double-click `FinanceWidget.exe` to run it.
+3.  Double-click `FinanceWidget.exe` to launch the `.NET 10` / WPF desktop app.
 
 > [!NOTE]
-> **Windows SmartScreen warning**: Since this application is a community project and is not signed with a commercial developer certificate, click **"More info"** and then **"Run anyway"** on the Windows alert dialog.
+> **Windows SmartScreen warning**: Since this application is an open-source MIT project and is not signed with a commercial developer certificate, click **"More info"** and then **"Run anyway"** on the Windows alert dialog.
 
 ### Step 2: Access the System Tray Controller
-FinanceWidget runs as a lightweight daemon in the background to keep your taskbar clean:
-1.  Locate the FinanceWidget icon (a graph symbol) in your **Windows System Tray** (bottom right, near the clock).
-2.  Right-click the tray icon to access the master control panel.
+FinanceWidget runs quietly in the background to keep your taskbar clean:
+1.  Locate the FinanceWidget icon in your **Windows System Tray** (bottom right, near the clock).
+2.  Right-click the tray icon to **Add New Widget**, **Refresh All**, toggle **Hide Title Bars**, view **Release Notes**, or **Check for Updates**. Double-click the tray icon anytime to bring all open widgets to the foreground.
 
 ### Step 3: Deploy Your First Ticker Widget
 1.  Right-click the system tray icon and select **Add New Widget**.
-2.  An elegant ticker entry dialog will appear.
-3.  Enter a ticker symbol of your choice.
+2.  Pick from the **Popular Ticker Lookup** (clickable curated Stocks, Crypto, and ETF suggestions) or enter any ticker symbol manually:
     *   *Example (Stocks)*: `AAPL:NASDAQ` (Apple Inc.)
     *   *Example (ETFs)*: `SPY:NYSEARCA` (SPDR S&P 500 ETF Trust)
     *   *Example (Indices)*: `.INX:INDEXSP` (S&P 500 Index)
-4.  Click **Add** or press **Enter**. A borderless widget containing the Google Finance chart will appear on your desktop.
+    *   *Example (Crypto)*: `ETH-USD` (Ethereum to USD)
+3.  Click **Add** or press **Enter** to spawn your chart widget.
 
 ### Step 4: Position and Configure the View
-1.  **Move**: Drag the widget by the gray top handle to place it anywhere on your home screen.
-2.  **Resize**: Drag the edges or the bottom-right corner to scale the graph layout to your preferred size.
-3.  **Keep on Top**: Right-click the widget and check **Keep on Top** to lock it above your other open windows, or toggle **Hide Title Bars** from the tray icon context menu to make the widget completely borderless for a clean, graphical HUD.
+1.  **Move & Resize**: Drag the widget by the gray top handle (or the top 20px interactive strip when title bars are hidden) and resize from any edge or the bottom-right corner.
+2.  **Keep on Top & Borderless HUD**: Right-click any widget to pin **Keep on Top**, select **Refresh** (or use the title-bar refresh button), or check **Hide Title Bars** from the tray menu for a clean, graph-only overlay.
+3.  **Google Login**: Right-click a widget and select **Login to Google** (followed by **Return to Finance**) for cleaner Google Finance Beta site rendering—login cookies persist across restarts.
 
 > [!TIP]
 > All widget configurations (window position, dimensions, ticker target, and layout options) are saved automatically to your local state files.

@@ -42,4 +42,4 @@ The 401(k) Max & Bonus Calibration Engine and its associated documentation are p
 
 ---
 
-> 💡 **Try It Live**: Launch the [401(k) Max & Bonus Calibration Engine](https://trinhism.com/app/401k/) directly in your browser.
+> 💡 **Try It Live**: Launch the [401(k) Max & Bonus Calibration Engine](https://trinhism.com/app/401k/) directly in your browser. Modeling an upcoming bonus paycheck with company/personal performance modifiers, FICA taxes, and a 0%–25% 401(k) take-home matrix? Pair it with the **[Bonus Calculator](/wiki/bonus/)**.

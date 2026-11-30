@@ -13,8 +13,8 @@ Trivia Arena features a flexible multi-tier AI generation pipeline designed so a
 
 You do **not** need to sign up for an API key or configure anything to play with live AI questions:
 
-* **Automatically Provided via Trinhism Cloud AI**: Trivia Arena routes requests through a dedicated backend proxy function hosted on Cloudflare Pages (`/api/trivia`).
-* **Powered by Google Gemini**: The server securely maintains a managed Google Gemini API connection to generate live, context-aware multiple-choice trivia questions for any custom topic you type.
+* **Automatically Provided via Trinhism Cloud AI**: Trivia Arena routes requests through a dedicated Cloudflare Pages proxy function (`/api/trivia`) hardened with strict origin validation, `16 KB` payload limits, sliding-window IP rate limiting (`20 req/min`), model allowlisting, and sanitized JSON schema extraction.
+* **Powered by Google Gemini**: The server securely maintains a managed Google Gemini API connection (`GEMINI_API_KEY` server-side secret) to generate live, context-aware multiple-choice trivia questions for any custom topic you type, falling back transparently to the offline bank if upstream models are unavailable.
 * **100% Free**: Zero cost, zero logins, and zero configuration for all players.
 
 ---

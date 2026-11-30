@@ -1,12 +1,8 @@
 +++
 title = "Cash Game Bank Engine"
 type = "docdock"
-weight = 40
+weight = 45
 +++
-
-<p align="center">
-  <img src="/wiki/images/poker-logo.png" alt="Poker Cash Game Engine Logo" width="120" />
-</p>
 
 # Cash Game Bank Engine Hub
 

@@ -1,79 +1,110 @@
 +++
-title = "Widgets, Chores & Meal Planner"
+title = "Widgets, Kanban, Chores & Meals"
 weight = 20
 +++
 
-# Widgets, Sticky Notes, Chores & Meal Planner
+# Widgets, Kanban, Sticky Notes, Chores & Meal Planner
 
-Ambiently combines modular glanceable widgets, rich media frames, smart corkboard notes, and household organization engines into a cohesive kiosk interface—plus a responsive vertical companion on smartphones.
+Ambiently organizes all wall tiles inside a searchable **4-Category Widget Catalog** (*Household & Planning*, *Time & Weather*, *Media & Ambient*, and *Text & Feeds*) showing live **`On board`** counts and automatic inheritance of your household weather coordinates and `.ics` calendar feeds.
 
 ---
 
 ## 1. Smart Sticky Notes, Checklists & Shopping Lists
 
-Each canvas maintains isolated sticky notes by default (or you can pin global reminders across every board with **📌 Pin to All Canvases**):
+Each canvas owns isolated sticky notes by default, or you can share reminders across every board with **📌 Pin to All Canvases**:
 
-*   **3 Note Formats**:
-    *   **Text Note**: Freeform memo pad with auto-wrapping typography.
-    *   **Checklist**: Interactive to-do items with live strikethrough completion.
-    *   **🛒 Shopping List**: Automatically organizes unchecked items by grocery store aisle (*🥬 Produce*, *🥩 Meat & Seafood*, *🥛 Dairy & Eggs*, *🥖 Bakery & Bread*, *🥫 Pantry & Dry Goods*, *🧊 Frozen*, *🧴 Household*, and *📦 Other*), includes an inline `+ Add grocery item...` field directly on the note face, and provides a 1-tap `Clear (X)` button for checked items.
-*   **Visual Customization & Inline Editing**: Double-click (or click `✏️`) on any note to edit text, checklist rows, **6 pastel colors** (Amber Yellow, Emerald Green, Sky Blue, Rose Pink, Lavender Purple, Warm Peach), **4 font scales** (`S`, `M`, `L`, `XL`), board assignment, or expiration timers without losing canvas position or tilt angle. Notes resize smoothly from tiny `8%` label tags up to `100%` posters.
-*   **Close vs. Delete & Collision-Aware Pinning**: Clicking `✕` on a floating sticky note unpins it cleanly from the corkboard while preserving it inside the **Sticky Notes Tile**. Clicking **`📌 Pin to Board`** automatically unhides notes, elevates `zIndex`, avoids covering existing widgets, and highlights the note with a 2.5-second pop-out ring.
-*   **Expirations, Smart Duplication & Trash Drawer**: Schedule notes as **Permanent**, **24 Hours**, **3 Days**, or a **Custom Date/Time**. Notes within 12 hours of expiration show an amber warning border; duplicating a timed note preserves time-of-day while offering `+1d`, `+1w`, `Same`, and `Edit` time shifts; expired or deleted notes move to the **Trash / Archive Drawer** for 1-click restore or permanent removal.
+*   **3 Note Formats**: **Text Note** (freeform memo), **Checklist** (interactive strikethrough rows), and **🛒 Shopping List** (auto-grouped across 8 grocery aisles: *Produce*, *Meat & Seafood*, *Dairy & Eggs*, *Bakery & Bread*, *Pantry & Dry Goods*, *Frozen*, *Household*, and *Other*, with inline `+ Add grocery item...` and 1-tap `Clear (X)`).
+*   **Visual Styling & Inline Editing**: Double-click (or `✏️`) to customize **6 pastel colors**, **4 font scales (`S` / `M` / `L` / `XL`)**, custom text colors, resize handles (`8%` tags up to `100%` posters), board assignment, and expiration timers.
+*   **Smart Close (`✕`), Pinning & Trash**: When a **Sticky Notes Tile** is on the canvas, clicking `✕` unpins the note while keeping it in the tile (with **`📌 Pin to Board`** collision-avoidance and a 2.5s pop-out ring); when no Sticky Notes Tile is present, clicking `✕` archives the note directly to **Trash & Recovery**.
+*   **Expirations & Smart Duplication**: Set **Permanent**, **24 Hours**, **3 Days**, or a **Custom Date/Time** (amber border within 12h of expiry), or duplicate timed notes with quick **`+1d`, `+1w`, `Same`, `Edit`** time-shift buttons.
 
 ---
 
 ## 2. Multi-Source Ambient Photo Frame & Animated Media
 
-Configure photo libraries inside **Tile Configuration (`⚙️`)** so the frame itself stays clean and collision-free on the wall:
+Presentation styles and library connections stay neatly inside **Tile Configuration (`⚙️`)** so the frame remains clutter-free on your wall:
 
-*   **4 Visual Display Styles**:
-    1.  **Ken Burns**: Smooth edge-to-edge crossfades with continuous pan-and-zoom motion.
-    2.  **Mosaic / Collage Grid**: 4-quadrant multi-photo showcase.
-    3.  **Scattered Polaroids**: Angled photo prints with configurable density (`6`, `12`, `18`, `24`, `32` / Fill) and sizing (*Random* or *Uniform*).
-    4.  **Scrolling Filmstrip**: Horizontal interactive photo ribbon.
+*   **4 Visual Display Styles**: **Ken Burns** (smooth pan-and-zoom crossfades), **Mosaic / Collage Grid** (4-quadrant view), **Scattered Polaroids** (configurable density `6`–`32` / *Fill* and *Random* vs. *Uniform* sizing), and **Scrolling Filmstrip**.
 *   **5 Photo Sources**:
-    *   **Google Photos Shared Albums**: Paste any public `photos.app.goo.gl` or `photos.google.com/share` link—our `/api/gphotos` RPC paginator resolves massive shared libraries (tested with **7,500+ photos**).
-    *   **Google Drive Shared Folders**: Stream high-resolution images (`=w1920-h1080`) from public `drive.google.com/drive/folders/...` links via `/api/gdrive`.
-    *   **Local PC & NAS Multi-Folder Stacking**: Select multiple local or mapped network folders using the File System Access API with 8-level recursive scanning and configurable scan limits (`1k`, `2.5k`, `5k`, `10k`).
-    *   **Plex Media Server**: Scan a 1-step QR code / 4-digit Plex PIN flow (`app.plex.tv/auth`) to auto-discover your server and stream local photo libraries.
-    *   **Curated Scenery Presets**: 128 pre-cached photos across 8 themed collections (*National Parks*, *Coasts & Oceans*, *Deep Woods*, *NASA Cosmos*, *Classic Art*, *Urban Nights*, *Cozy Cabin*, *Zen Minimalism*).
-*   **Board-Shared vs. Tile-Specific Scope & Auto-Rescan**: Each photo tile can follow the **Shared Board Library** or run independently (**This Tile Only**). Linked Google Photos, Google Drive, and Plex libraries automatically rescan on a configurable schedule (*Daily 24h* default, *Weekly 7d*, or *Manual Only*, with a 15-minute cooldown on manual **Rescan Now** actions).
-*   **Animated GIFs, Stickers & Picture Tiles (`ImageWidget`)**: Pin transparent stickers, GIPHY animations, or local image uploads (`vault://local-media:*`) with full 360° tilt. Opaque GIFs play smoothly as hardware-accelerated muted MP4 loops while transparent stickers render as animated WebP—automatically suspending playback during OLED Night Mode or hidden browser tabs.
+    *   **Google Photos Shared Albums** (`photos.app.goo.gl` / `photos.google.com/share`): Deep `/api/gphotos` `snAcKc` RPC pagination benchmarked on libraries with **7,500+ photos**.
+    *   **Google Drive Shared Folders** (`drive.google.com/drive/folders/...`): Streams high-res (`=w1920-h1080`) images via `/api/gdrive`.
+    *   **Local PC & NAS Multi-Folder Stacking**: Chromium File System Access API with 8-level recursive folder scanning (capped at **1,500 photos per frame** for smooth kiosk memory).
+    *   **Plex Media Server**: 1-scan QR code / 4-digit PIN pairing (`app.plex.tv/auth`) to auto-discover your Plex server and photo libraries.
+    *   **128 Curated Photography Presets**: 8 themed offline-cached collections (*National Parks*, *Coasts & Oceans*, *Deep Woods*, *NASA Cosmos*, *Classic Art*, *Urban Nights*, *Cozy Cabin*, *Zen Minimalism*).
+*   **Shared vs. Tile-Specific Scope & Auto-Rescan**: Toggle between the **Shared Board Library** or **This Tile Only** (`useCommonSource: false`), with automatic **Daily (24h)** / **Weekly (7d)** background rescans and 15-minute cooldown-protected **Rescan Now**.
+*   **Animated GIFs, Stickers & Picture Tiles (`ImageWidget`)**: Pin frameless GIPHY animations, transparent stickers, or local device uploads (`vault://local-media:*`, exported in `.json` backups) with full `360°` tilt—streaming opaque GIFs as hardware-accelerated muted MP4 loops and transparent stickers as animated `.webp`.
 
 ---
 
-## 3. Glanceable Widgets & In-App Kiosk Reader
+## 3. Time, Weather, Calendars & Live Data Feeds
 
-*   **Clocks, World Timezone & Weather**: Switch between **Digital**, **Minimalist**, and **Analog Dial** faces with a universal **Display Seconds** toggle. Add a city-lookup **World Timezone Clock** (single-city hero view or multi-city board with day/night indicators and hour offsets). Weather tiles use the **Open-Meteo API** (zero API key needed) with city geocoding lookup and `°F`/`°C` switching.
-*   **Multi-Source Calendar**: Switch between **Chronological Agenda** and **Monthly Calendar Grid**. Combine multiple color-tagged `.ics` and `webcal://` feeds (Google Calendar, Apple iCloud, Outlook, Nextcloud) parsed via `/api/ical`, with a built-in US Holidays fallback.
-*   **RSS News Ticker & Distraction-Free Kiosk Reader**: Pick from **26 live-verified curated feeds** across 6 categories (*Featured*, *News*, *Tech*, *Science*, *Lifestyle*, *Sports & Finance*) or paste any RSS 2.0 / Atom URL. Tapping a headline opens the clean **In-App Article Reader (`/api/reader`)** powered by Mozilla Readability and Linkedom, with 1-click toggle to **Web Preview (`/api/web-proxy`)** so users never get stuck outside kiosk mode.
-*   **Ambient Streams, Countdowns, Quotes & Text Banners**: Embed presets (*Lofi Hip Hop Radio*, *4K Cozy Fireplace*, *NASA ISS Live Earth View*, *Windy Weather Radar*) or custom YouTube/web embeds with quick mute/reload controls; count down to trips and birthdays; rotate custom family affirmations or curated quotes (`30s` to `Daily`); or pin custom **Text Banners**.
-
----
-
-## 4. Family Chore & Reward Engine
-
-Run chores seamlessly from a compact Bento tile or click **Maximize (`⛶`)** (or enable *Full-Screen Hub on Canvas*) to open the 3-column **Full-Screen Chore & Reward Hub**:
-
-*   **7 Scheduling Cadences**: *Daily*, *Weekdays (Mon–Fri)*, *Weekends (Sat–Sun)*, *Weekly — Any Day (1× / Week)*, *Weekly (Specific Days)*, *Interval (Every N Days)*, and *One-Off Bounty*.
-*   **Multi-Member Assignment & Shared Splits**: Assign chores to multiple children or parents (parent-only completions auto-approve immediately), duplicate existing tasks with `Copy`, or open shared tasks for interactive whole-number point splitting.
-*   **Same-Day Skip, 24-Hour Grace Rollover & Vacation Mode**: Tap **Skip** on non-applicable recurring tasks (e.g., *Homework* on a school break) to clear them with a **Skipped • 0 pts** badge and same-day **Undo** until midnight without touching point balances. Unfinished tasks roll over for 24 hours with configurable overdue point policies (`100%`, `50%`, `0%`, or custom %), manual dismiss, and automatic 24-hour expiration. Enable **Vacation Mode** to freeze rollovers and penalties while traveling.
-*   **Immutable Audit Ledger, Wishlist Store & Trophy Case**: Spendable balances and lifetime totals are calculated strictly from an append-only ledger (`chore_completion`, `reward_redemption`, `manual_adjustment`, `reversion`). Kids propose wishlist items (auto-scraping product title, image, and price via `/api/metadata`), filter requests in the **Proposals Tray**, and redeem prizes priced behind the 4-digit Parent PIN (via a configurable `Points per $1.00` ratio)—archiving fulfilled prizes into each child's permanent **Trophy Case**.
+*   **Unified Clock & Time (In-Place Mode Switching)**: Switch seamlessly inside **Tile Settings (`⚙️`)** between **Clock + Weather**, **Clock Only**, and **World Cities** (`Digital`, `Minimalist`, and `Analog Dial` faces, universal seconds toggle, single-city or multi-city IANA timezone board with day/night icons and hour offsets).
+*   **Zero-Key Weather, 12h Hourly Precip & NOAA/NWS Alerts**: Powered by **Open-Meteo** with 1-click city geocoding, `°F`/`°C`, **5-Day | Hourly** strip toggle showing the next **12 hours** (`precipProb%` precipitation badges + peak 6h precip pill on Clock+Weather), and clickable **NOAA/NWS Severe Weather Alerts** (`api.weather.gov` for US locations).
+*   **Air Quality (AQI), Pollen & UV Index**: Open-Meteo US EPA AQI, Tree/Grass/Weed pollen (with `PM2.5` / `PM10` / `O₃` particulate fallback), and daytime UV index strip (`9a`, `12p`, `3p`, `6p`).
+*   **Sun Arc, Golden Hour & Moon Phase**: **100% offline NOAA ephemeris math** rendering a horizon sun arc, *Sunrise*, *Solar Noon*, *Sunset*, *Golden Hour* windows, daylight gain/loss delta vs. yesterday, and an SVG lunar phase disc.
+*   **Multi-Source Calendar & Synced Family Events**: Toggle **Agenda**, **3-Day**, **Weekly**, and **Monthly** (Card or 24h Timeline) views. Filter with **1-tap header chips** across `.ics`/`webcal://` sources (`/api/ical`), **Planned Meals**, **Family Events**, and tagged **Household Members**, or click **`+ Event`** (or any date cell) to add up to `250` synced local Family Events.
+*   **Markets & Watchlist (`/api/finance`)**: Zero-key live stocks, ETFs, market indices (`^GSPC`, `^DJI`, `^IXIC`), and crypto (`BTC-USD`, `ETH-USD`) with SVG sparklines, market session badges, `1D`/`5D`/`1M` ranges, adaptive **Watchlist / Grid / Ticker Strip** layouts, and ticker search autocomplete.
+*   **Live Sports Scoreboard (`/api/sports`)**: Zero-key live scores, periods/clocks, down/situation details, TV channels, records, and schedules across **NFL, NBA, MLB, NHL, MLS, EPL, NCAA Football, and NCAA Basketball**, with favorite team pinning and *Favorites Only* filtering.
+*   **Daily Discovery (`/api/discovery`)**: Tap-to-reveal **Trivia & Riddles**, daily **Word of the Day**, and Wikimedia **"On This Day"** history milestones backed by an offline monthly pack.
+*   **RSS News & Kiosk Article Reader (`/api/rss`, `/api/reader`, `/api/web-proxy`)**: Choose from **26 curated feeds** across 6 categories or custom RSS/Atom URLs. Headlines open inside the DOMPurify-sanitized **Mozilla Readability Article Reader** with 1-click **Web Preview** fallback and **Open on Phone (QR)** handoff so kiosks never get stuck outside fullscreen mode.
 
 ---
 
-## 5. Family Meal Planner, Recipe Scraper & Cooking Mode
+## 4. Home Lab, Interactive Home Assistant & Now Playing
 
-*   **Flexible Calendar Scopes & 1-Tap Cook Picker**: View **Tomorrow**, **3-Day**, or **Full Week (7-Day)** schedules across *Breakfast*, *Lunch*, *Dinner*, and *Snack* slots. Jump to any date via the **Month Calendar Popover**, assign household cooks in 1 tap from the **Household Profile Strip**, and rely on automatic 21-day pruning of past calendar entries (while preserving your saved **Recipe Book**).
-*   **Quick-Meal Autocomplete & Recipe URL Scraper**: Pick from recent autocomplete pills or paste any recipe blog URL to extract Schema.org `Recipe` JSON-LD ingredients, directions, prep/cook times, servings, and photos via `/api/metadata`.
-*   **Hands-Free Kitchen Cooking Mode**: Open any recipe for a high-contrast, touch-friendly cooking view with interactive ingredient checkboxes, step progress tracking, and automatic **Screen Wake Lock**.
-*   **Smart Grocery Aggregator**: Automatically combines and converts compatible units (`tbsp`, `tsp`, `cup`) across your active meal window, groups items by grocery store aisle, exports to **Google Keep**, or pushes directly into a **`🛒 Shopping List`** sticky note on your board.
+*   **Home Lab Uptime, Home Assistant Glance & LAN Cameras (`/api/homelab`)**:
+    *   1-click service presets (*Plex*, *NAS*, *Pi-hole*, *Immich*, *Uptime Kuma*, *Jellyfin*, *Proxmox*, *Home Assistant UI*) displaying `Up`/`Slow`/`Down` badges and response latency (`ms`).
+    *   Display **Home Assistant** entity states (`/api/states/<entity_id>`) alongside **opt-in tap controls** restricted strictly to allowlisted domains (`light`, `switch`, `fan`, `input_boolean`, `scene`, `script`, `button`, `lock`, `cover`, `alarm_control_panel`, `media_player`), with **Parent PIN protection** enabled by default on `lock.*`, `cover.*`, and `alarm_control_panel.*`.
+    *   Embed **LAN Camera Snapshot** tiles (`/api/camera_proxy/camera.*` or LAN raster URLs) when `AMBIENTLY_ALLOW_PRIVATE_FEEDS=true` is enabled on self-hosted Docker/Pi deployments.
+    *   All Home Assistant Long-Lived Access Tokens stay strictly inside **device-local `db.vault`** (`homelab-cred:*`), bound to origin and never uploaded to Cloud Sync.
+*   **Now Playing Media**: Displays live album/show artwork, metadata, smooth local progress bars, and optional **Parent PIN**–gated playback controls (`Play`/`Pause`, `Next`, `Previous`, `Mute`) backed by **Home Assistant `media_player.*`** entities or **Plex Active Sessions** (with per-room player filtering).
 
 ---
 
-## 6. Mobile Companion Mode (`< 768px`)
+## 5. Kitchen Multi-Timer, Check-Ins, Wi-Fi QR, Chalkboard & Soundscapes
 
-When accessed from a smartphone screen (`< 768px`), Ambiently automatically switches to the **Mobile Companion** vertical stream:
-*   Renders live preview cards for every widget on the selected board with smooth `100dvh` momentum touch scrolling (`touch-action: pan-y`).
-*   Includes persistent filter pills (**`All Tiles` | `Widgets` | `Notes & Tasks`**), remote board tab switching, inline note/checklist editing (`✏️`, `+ Add item`), `+ Add Tile`, and independent **`▲` / `▼` mobile ordering** (`mobileOrder`) that never rearranges your desktop or wall display layout.
+*   **Kitchen Multi-Timer**: Run up to **6 named wall-clock timers** with presets (*Steep Tea*, *Soft Eggs*, *Pasta*, *Rice*, *Oven Bake*, *Roast*), `-1m`/`+1m`/edit controls, a **loud repeating cross-tab Web Audio alarm that rings until dismissed**, and bidirectional sync with Cooking Mode step timers.
+*   **Family Chalkboard & Doodle Pad**: Touch/stylus-smoothed **Chalk**, **Ink**, and **Eraser** canvas (8 colors, 3 stroke sizes, Undo, 2-tap Clear, *Slate* / *Cork* / *Whiteboard* / *Sticker* surfaces) syncing compact vector strokes seamlessly from Mobile Companion to the wall.
+*   **Offline Ambient Soundscape Mixer**: 100% offline 5-channel procedural Web Audio mixer (**Rain**, **Fireplace**, **Brown Noise**, **Ocean**, **Forest Wind**), presets (*Cozy Hearth*, *Rainy Study*, etc.), Sleep Timer (`15m`–`90m`), and automatic fade-out when Night Mode begins.
+*   **"Did Someone Already…?" Check-In & Home Rhythms**: Shared `db.routines` trackers across `daily`, `am_pm`, `weekly`, `alternating_week`, and `every_n_days` cadences with 1-tap avatar stamps and conflict-free multi-device history/undo sync.
+*   **Guest Wi-Fi QR & House-Sitter Card**: Scannable iOS/Android `WIFI:` QR card with masked password auto-rehide, paired with toggleable **House-Sitter Mode** (address, emergency contacts, sitter notes). Wi-Fi SSID and password are stored exclusively in device-local `db.vault` and stripped from Cloud Sync.
+*   **Family Decision Wheel & Quick Poll**: Interactive radial prize wheel and household avatar poll with tie-breaker spins, optional elimination, and 1-click imports from your Meal Planner Recipe Book or family profiles.
+
+---
+
+## 6. Multi-Board Project Board (Kanban) Engine
+
+Strictly decoupled from Chore points and free of PIN gates so anyone can manage home projects, 3D print queues, or packing templates:
+
+*   **Classic 3-Column Flow (`To Do`, `In Progress`, `Done`)**: Inline `+ Add card` creation, desaturated Calm Science category tags, multi-assignee avatars, and checklist progress (`☑ X/Y`).
+*   **Independent Per-Widget Board Selection**: Share a global pool of boards (`useKanbanStore`) across canvases while letting each widget pick its own active board and column.
+*   **Adaptive Resizing & Drag-to-Edge**: Compact tiles step between columns cleanly (`←` / `→`) and support unified pointer/touch **Drag-to-Edge** (~350ms column flip); dragging a tile wider automatically reveals **all 3 side-by-side swimlanes** right on the canvas, or click **Maximize** to persist a full-screen 3-column board.
+*   **Auto-Archive & Archive Drawer**: Stamps `completedAt` on `Done`, supports per-board `autoArchiveDays` (`Off`, `1`, `3`, `7`, `14`, `30` days), and provides a searchable per-board **Archive Drawer** with 1-tap restore.
+
+---
+
+## 7. Family Chore & Reward Engine
+
+Run from a compact Bento tile or expand to the 3-column **Full-Screen Chore & Reward Hub** (persisted on desktop canvas or opened as a temporary overlay when PIN-locked):
+
+*   **7 Cadences**: *Daily*, *Weekdays*, *Weekends*, *Weekly — Any Day (1× / Week)* (tracks the original scheduled week even across late parent approvals), *Weekly (Specific Days)*, *Interval (Every N Days)*, and *One-Off Bounty*.
+*   **Multi-Member Assignment, Parent Auto-Approve & Point Splits**: Duplicate chores with `Copy`, split shared tasks via whole-number sliders, and auto-approve parent-only completions.
+*   **Skip, 24h Grace & Vacation Mode**: Tap **Skip** on non-applicable days (`Skipped • 0 pts`, undoable until midnight); unfinished tasks roll over 24h with configurable policies (`100%`, `50%`, `0%`, or custom %) before expiring automatically; freeze all penalties during **Vacation Mode**.
+*   **Immutable Audit Ledger, Pending Claims & Trophy Case**: Balances derive strictly from an append-only ledger. Kids propose Wishlist items via `/api/metadata`, claiming an unlocked reward places a **pending point hold** to prevent double-spending (with self-service **Cancel Claim** before Parent PIN fulfillment), and fulfilled prizes move permanently into the **Trophy Case**.
+
+---
+
+## 8. Family Meal Planner, Recipe Scraper & Cooking Mode
+
+*   **Scopes & 1-Tap Cook Assignment**: View **Today**, **Tomorrow**, **3-Day**, or **Full Week (7-Day)** schedules across *Breakfast*, *Lunch*, and *Dinner*, jump via the **Month Calendar Popover**, assign cooks from the **Household Profile Strip**, and rely on automatic 21-day pruning of past calendar slots (while keeping your **Recipe Book** intact).
+*   **Quick Autocomplete & Schema.org Scraper**: Schedule recent meal pills in 1 tap or scrape recipe blogs via `/api/metadata` for ingredients, step-by-step directions, servings, prep/cook times, and photos.
+*   **Hands-Free Cooking Mode**: Interactive ingredient checkboxes, active step highlighting, **Screen Wake Lock**, and auto-detected 1-tap **`Start <duration> Timer` step chips** synced live with your canvas Kitchen Multi-Timer.
+*   **Smart Grocery Aggregator**: Normalizes and sums quantities across your chosen date window, groups by aisle, copies to **Google Keep**, or pushes straight to a **`🛒 Shopping List`** sticky note.
+
+---
+
+## 9. Mobile Companion Mode (`< 768px`)
+
+On smartphones (`< 768px`), Ambiently serves a responsive vertical feed (`100dvh` momentum touch scrolling) with:
+*   Live preview cards for every widget on the active board.
+*   Persistent filter pills (**`All Tiles` | `Widgets` | `Notes & Tasks`**), remote board tab switching, inline note/checklist/chalkboard editing, `+ Add Tile`, **Trash & Recovery**, **PIN Lock** parity, and independent **`▲` / `▼` mobile ordering** (`mobileOrder`) that never alters your wall display layout.

@@ -33,17 +33,16 @@ FinanceWidget uses an optimized rendering cycle to display borderless, overlay-f
 ### 1. WebView2 Sandbox Environment
 Each widget you spawn runs inside an isolated Microsoft Edge WebView2 runtime process. The container loads the official Google Finance page for your target ticker (e.g., `https://www.google.com/finance/quote/AAPL:NASDAQ`).
 
-### 2. DOM Injection & UI Cleanup
-Once page navigation completes, FinanceWidget executes a highly optimized cleanup script (`GetClassicCleanupScript` or `GetBetaCleanupScript`):
-*   **Hides Structural Elements**: Strips Google's search boxes, headers (`#gb`), navigation bars, footer bars, watchlist follow buttons, and comparison elements.
-*   **Suppresses Sidebars & Popups**: Hides "Overview", "Financials", AI insights, and dismisses persistent Google login overlays on startup.
-*   **Isolates essential nodes**: Pinpoints the company name header (`h1`), current share price (`.YMlKec.fxKbKc`), timeframe tabs (1D, 5D, 1M, 6M, YTD, 1Y, 5Y, MAX), and the chart canvas.
-*   **Theme Matching**: Checks the current Google site theme and aligns the widget container's background (Classic White or Google Dark Mode `#131314`).
+### 2. DOM Injection, Watchlist Stripping & UI Cleanup
+Once page navigation completes, FinanceWidget executes an adaptive cleanup script tuned for both Classic and Beta Google Finance views:
+*   **Aggressive Watchlist Stripping**: Recursively traverses Shadow DOM trees alongside coordinate bounds detection to strip Google Finance's checkmark/plus watchlist buttons cleanly.
+*   **Structural & Overlay Cleanup**: Removes search bars, `#gb` headers, navigation rails, footers, "Overview", "Financials", and AI Insights panels, and auto-dismisses persistent overlays on startup.
+*   **Dynamic Scroll Correction & Theme Sync**: Stabilizes layout scroll positioning so After Hours X-axis time labels are never clipped, and matches widget backgrounds to Google's Dark Mode (`#131314`) for Beta or clean White for Classic.
+*   **Isolates Essential Nodes**: Retains the asset name, current quote price, percentage movement, timeframe controls, and responsive chart canvas.
 
-### 3. Data Refresh Intervals
-*   **Active Graph Pushing**: When the widget is in focus and the stock market is open, Google Finance feeds real-time price updates directly to the canvas.
-*   **Manual Trigger**: Right-click the widget and click **Refresh** (or double-click the System Tray icon to reload all widgets) to force WebView2 to perform a clean refresh and re-evaluate injected styles.
-*   **Automatic Cache Sync**: State properties (window width/height, desktop coordinates, and widget targets) are written instantly to `appsettings.json` at:
+### 3. Data Refresh, Foregrounding & State Persistence
+*   **Manual & Bulk Refresh (`v1.0.0`)**: Click the title-bar refresh button on any widget, right-click → **Refresh**, or choose **Refresh All** from the System Tray context menu to reload every widget simultaneously. Double-clicking the tray icon brings all active widgets to the foreground.
+*   **State Persistence**: Tickers, window coordinates, dimensions, **Keep on Top**, and **Hide Title Bars** settings write locally to:
     `%AppData%\FinanceWidget\appsettings.json`
 
 ---
