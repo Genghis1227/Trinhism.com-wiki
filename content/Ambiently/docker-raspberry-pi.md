@@ -5,13 +5,13 @@ weight = 30
 
 # Docker Self-Hosting & Raspberry Pi Kiosk Guide
 
-Ambiently ships a single-command multi-architecture Docker container (`linux/amd64` + `linux/arm64`) alongside an automated **Raspberry Pi 4 / 5 Wall Kiosk** installer. Self-hosting runs the entire PWA and all 7 `/api/*` feed and photo proxies locally on your residential network with zero cloud dependency.
+Ambiently ships a single-command multi-architecture Docker container (`linux/amd64` + `linux/arm64`) alongside an automated **Raspberry Pi 4 / 5 Wall Kiosk** installer. Self-hosting runs the entire PWA and all **11 `/api/*` feed, media, and home-lab proxies** locally on your network inside a hardened read-only container.
 
 ---
 
 ## Part 1: Docker & Home Server Self-Hosting (`amd64` & `arm64`)
 
-The official image (`ghcr.io/genghis1227/ambiently:latest`) weighs ~55 MB on `node:22-alpine` and supports x86_64 PCs/NAS boxes as well as ARM64 Raspberry Pi boards and Apple Silicon Macs.
+The official image (`ghcr.io/genghis1227/ambiently:latest`) weighs ~55 MB on non-root `node:22-alpine` (`read_only: true`, `cap_drop: [ALL]`, `/tmp` tmpfs) and supports x86_64 PCs/NAS boxes as well as ARM64 Raspberry Pi boards and Apple Silicon Macs.
 
 ### 1.1 Quick Start with Docker / Docker Compose
 
@@ -21,7 +21,7 @@ The official image (`ghcr.io/genghis1227/ambiently:latest`) weighs ~55 MB on `no
 # Option A: Instant 1-liner using pre-built GHCR multi-arch image
 docker run -d --name ambiently --restart unless-stopped -p 8080:8080 ghcr.io/genghis1227/ambiently:latest
 
-# Option B: Docker Compose with .env customization
+# Option B: Docker Compose with .env customization (includes read_only & cap_drop hardening)
 git clone https://github.com/Genghis1227/ambiently.git
 cd ambiently
 cp .env.example .env
@@ -58,13 +58,20 @@ services:
       - SUPABASE_URL=${SUPABASE_URL:-}
       - SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY:-}
       - AMBIENTLY_ALLOW_PRIVATE_FEEDS=${AMBIENTLY_ALLOW_PRIVATE_FEEDS:-false}
+      - AMBIENTLY_API_KEY=${AMBIENTLY_API_KEY:-}
+      - AMBIENTLY_TRUST_PROXY=${AMBIENTLY_TRUST_PROXY:-false}
+    read_only: true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp:size=16m,mode=1777
     security_opt:
       - no-new-privileges:true
 ```
 
 ### 1.3 Running Bare Node.js (Without Docker)
 
-With Node.js `20.x+` installed, you can compile and run the zero-dependency ESM server bundle directly (e.g., via `systemd` or `pm2`):
+With **Node.js `22+`** installed, compile and run the zero-dependency ESM server bundle directly (e.g., via `systemd` or `pm2`):
 
 ```bash
 git clone https://github.com/Genghis1227/ambiently.git
@@ -87,13 +94,15 @@ All Docker variables inject dynamically at startup via `/config.js`—**no image
 | `TZ` | `America/Chicago` | Container timezone for logs and date fallbacks. |
 | `SUPABASE_URL` | *(empty)* | Optional Supabase project URL injected dynamically into `/config.js` for multi-device Realtime cloud sync. |
 | `SUPABASE_ANON_KEY` | *(empty)* | Optional Supabase publishable `anon` key (never expose `service_role`). |
-| `AMBIENTLY_ALLOW_PRIVATE_FEEDS` | `false` | Set to `true` **only on trusted home networks** to permit `http://`, RFC1918 LAN (`192.168.x.x`, `10.x.x.x`, `172.16-31.x.x`), Tailscale (`100.64.0.0/10`), and `.local`/`.lan` `.ics`/RSS feeds (Nextcloud, Radicale, FreshRSS, Home Assistant). Loopback (`127.0.0.1`/`localhost`) and cloud metadata (`169.254.169.254`) remain blocked at all times. |
+| `AMBIENTLY_ALLOW_PRIVATE_FEEDS` | `false` | Set to `true` **only on trusted home networks** to allow `http://`, RFC1918 LAN (`192.168.x.x`, `10.x.x.x`, `172.16-31.x.x`), Tailscale (`100.64.0.0/10`), and `.local`/`.lan` endpoints for **Calendars (`.ics`), RSS feeds, and Home Lab / Home Assistant / LAN Camera Snapshots**. Loopback (`127.0.0.1`/`localhost`) and cloud metadata (`169.254.169.254`) remain blocked at all times (`server/addressGuard.ts`), and `/api/reader`, `/api/web-proxy`, and `/api/metadata` never reach private LANs. |
+| `AMBIENTLY_API_KEY` | *(empty)* | Optional shared secret required on `/api/*` proxy routes when exposing a self-hosted instance through a reverse proxy. |
+| `AMBIENTLY_TRUST_PROXY` | `false` | Reverse proxy header trust policy (`false`, `true`, or `cloudflare`). Enable when running behind Caddy, Nginx, Cloudflare Tunnel, or Tailscale Serve so `X-Forwarded-Proto` (HSTS) and client IP headers are honored cleanly. |
 
 ### 1.5 Reverse Proxy & HTTPS (`Secure Context`)
 
 Browser features like **Screen Wake Lock**, **Service Workers (PWA install)**, and the **File System Access API** require a Secure Context (`https://` or `http://localhost`):
 * On a Standalone Raspberry Pi opened via `http://localhost:8080`, Chromium treats `localhost` as a Secure Context out of the box.
-* For remote tablets connecting across your home LAN (`192.168.x.x`), terminate HTTPS using **Caddy**, **Nginx Proxy Manager**, **Tailscale Serve**, or **Cloudflare Tunnel**:
+* For remote tablets connecting across your home LAN (`192.168.x.x`), terminate HTTPS using **Caddy**, **Nginx Proxy Manager**, **Tailscale Serve**, or **Cloudflare Tunnel** (with `AMBIENTLY_TRUST_PROXY=true`):
 
 ```caddyfile
 dashboard.yourdomain.com {
@@ -105,7 +114,7 @@ dashboard.yourdomain.com {
 
 ## Part 2: Raspberry Pi Wall Kiosk Installer
 
-Turn a **Raspberry Pi 5** or **Raspberry Pi 4** (`2GB+` RAM) running **Raspberry Pi OS (64-bit with Desktop)** into an appliance-grade wall display using [`scripts/pi-kiosk-setup.sh`](https://github.com/Genghis1227/ambiently/blob/main/scripts/pi-kiosk-setup.sh).
+Turn a **Raspberry Pi 5** or **Raspberry Pi 4** (`2GB+` RAM) running **Raspberry Pi OS (64-bit with Desktop)** into an appliance-grade landscape or portrait (`9:16`) wall display using [`scripts/pi-kiosk-setup.sh`](https://github.com/Genghis1227/ambiently/blob/main/scripts/pi-kiosk-setup.sh).
 
 ### 2.1 Recommended Hardware & OS Preparation
 1. **Board Selection**: Use a **Raspberry Pi 5** or **Pi 4 (2GB+)** for **Standalone Mode**, or a **Pi 3B+ / Pi Zero 2 W** in **Kiosk Display Mode** pointing to `dashboard.trinhism.com` or your NAS server. Pair with an `A2`-rated microSD card (or NVMe HAT) and the official USB-C PSU (`27W` for Pi 5, `15W` for Pi 4).
@@ -133,7 +142,8 @@ bash scripts/pi-kiosk-setup.sh --mode standalone --port 8080
 # Mode B: Kiosk Display Only (connects to hosted Ambiently or your home NAS Docker IP)
 bash scripts/pi-kiosk-setup.sh --mode kiosk --url https://dashboard.trinhism.com
 
-# Portrait wall-mounted monitor (0, 90, 180, or 270 degrees)
+# Portrait (9:16) wall-mounted monitor (0, 90, 180, or 270 degrees)
+# Ambiently automatically switches to True Portrait Bento/Pack/Split layouts!
 bash scripts/pi-kiosk-setup.sh --mode standalone --rotate 90
 ```
 
@@ -146,7 +156,7 @@ Reboot (`sudo reboot`) to launch directly into fullscreen Chromium Kiosk.
 | `--mode` | `kiosk` \| `standalone` | *(Interactive)* | `kiosk` connects fullscreen Chromium to an external/LAN URL; `standalone` installs Docker Engine, starts the local ARM64 container (reachable across your LAN at `http://ambiently.local:8080`), waits for `/api/health`, and launches Chromium. |
 | `--url` | Any `http://` or `https://` URL | `https://dashboard.trinhism.com` | Target URL when using `--mode kiosk`. |
 | `--port` | `1024`–`65535` | `8080` | Local HTTP port for `--mode standalone`. |
-| `--rotate` | `0` \| `90` \| `180` \| `270` | `0` | Applies Wayland (`wlr-randr`) or X11 (`xrandr`) display rotation at boot. |
+| `--rotate` | `0` \| `90` \| `180` \| `270` | `0` | Applies Wayland (`wlr-randr`) or X11 (`xrandr`) display rotation at boot. Pairs with Ambiently's **True Portrait (`9:16`)** vertical canvas layouts (`--rotate 90` / `270`). |
 | `--uninstall` | *(None)* | — | Cleanly removes autostart desktop entries and kiosk launcher scripts. |
 
 **Built-in Kiosk Safeguards:**
@@ -161,6 +171,8 @@ Reboot (`sudo reboot`) to launch directly into fullscreen Chromium Kiosk.
 
 *   **Why did Google Calendar `HTTP 429` errors stop after switching to Docker?**
     Public serverless hosts share outbound IPs across thousands of sites, occasionally triggering upstream calendar rate limits. Self-hosting fetches `.ics` feeds directly from your residential ISP IP paired with Ambiently's 15-minute SHA-256 cache and `ETag` `304` revalidation.
+*   **Home Lab / Home Assistant tiles show blocked or unreachable errors.**
+    Verify `AMBIENTLY_ALLOW_PRIVATE_FEEDS=true` is set in `.env` / `compose.yaml` on your self-hosted Docker or Pi instance. Hosted Cloudflare Pages workers cannot reach private RFC1918 LAN or `.local` addresses, and loopback (`127.0.0.1` / `localhost`) always remains blocked for SSRF safety.
 *   **My Raspberry Pi screen still turns black after 10 minutes on Wayland.**
     Confirm OS screen blanking is disabled in `sudo raspi-config` (**Display Options → Screen Blanking → No**) and reboot.
 *   **How do I view Docker server logs or update a Standalone Pi?**

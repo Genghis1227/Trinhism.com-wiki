@@ -5,29 +5,36 @@ weight = 20
 
 # Features & Roulette Mechanics
 
-This document provides a deep dive into the food roulette engine, spatial quadrant search, sensor integration, session memory, establishment badges, and external action links in `eat.trinhism.com`.
+This document covers the slot-reel spin engine, 30-minute search cache, spatial quadrant discovery, **Starred Places & Google Maps Shortlist**, Fine Dining combo scoping, shake detection, keyboard accessibility, and native deep links in `eat.trinhism.com`.
 
 ---
 
-## 🎰 The Roulette Spin Engine
+## 🎰 Roulette Spin Engine, Resilience & Caching
 
-The core recommendation engine balances visual excitement with smart candidate caching and mathematical odds fairness:
-
-*   **Slot-Reel Animation**: When triggered, the result card enters a high-speed cycling state, flashing random candidate restaurant names and establishment icons with accelerating tick intervals before easing to a halt on the chosen winner.
-*   **Candidate Pre-Filtering & Operational Status**: The entire candidate pool is strictly pre-filtered against your active category, sub-category, and active search radius before spinning. Crucially, the engine inspects Google Places `businessStatus` (and legacy `business_status`), automatically discarding any venues marked `CLOSED_PERMANENTLY` or `CLOSED_TEMPORARILY` so only operational establishments compete. If zero candidates match your criteria within your selected radius, a toast notification alerts you immediately to try another category or widen the search radius.
-*   **Balanced Category Selection (`selectBalancedWinner`)**: When you multi-select multiple categories (e.g., *Steakhouse + Mexican + Asian*), the picker does not simply pick a random place from the entire pool (which would unfairly bias toward the category with the most nearby locations). Instead, it assigns **equal 1/N odds** to each selected category, picks a category at random, and then picks an unvisited restaurant within that category.
-*   **Session Anti-Repeat Memory**:
-    *   The app tracks each spot recommended during your active session via an in-memory `Set`.
-    *   Previously shown restaurants are excluded from subsequent spins until all available candidates in the 5-mile radius are exhausted.
-    *   If you cycle through all candidate spots, the session history resets automatically, or you can manually click **Reset History**.
+*   **Slot-Reel Animation & Winner Preservation**: Rapidly cycles candidate names and icons for ~1.2 seconds with micro-haptics before locking onto a winner. If a follow-up spin is **cancelled**, times out, or returns zero matches, the app **restores your previous winning card** so its *Let's Go*, *Star*, and *Share* controls remain available.
+*   **In-Memory 30-Minute Search Cache & Request Reuse**: Keeps Google Places results in memory for **30 minutes (up to 20 queries)** keyed by coordinates, radius, cuisines, and `No Fast Food`, so toggling filters back and forth incurs **zero duplicate Places API calls**. If you tap **Cancel** and immediately spin again with the same parameters, the in-flight query promise is reused instead of re-billed. (Mock demo places are never cached.)
+*   **Balanced `1/N` Category Odds (`selectBalancedWinner`)**: Multi-selecting cuisines gives each selected category equal `1/N` chance before picking an unvisited spot inside that category.
+*   **Session History & Safe Auto-Reset**: Tracks visited places so recommendations never repeat until all candidates in range are exhausted or manually cleared via **Reset History**. When history resets automatically, the restaurant currently on screen sits out that spin so the next winner is always different unless only one spot exists nearby.
+*   **Fast Food Brand Dictionary (`FAST_FOOD_CHAINS`)**: When **🚫 No Fast Food** is enabled, excludes `excludedPrimaryTypes: ['fast_food_restaurant']` alongside whole-name chain matching (e.g., matching *"Domino's"* / *"Dominos"* without falsely excluding *"Domino Park Diner"*).
 
 ---
 
-## 🧭 Adaptive Spatial Quadrant Search Engine (80–150+ Candidates)
+## ⭐ Starred Places, Exports & `$0` Google Maps Shortlist
 
-Google's modern `Place.searchNearby` API imposes a hard ceiling of **20 results per request** without pagination support (`nextPageToken` is unsupported). In dense metropolitan areas or sprawling suburbs, a single search from a downtown pin causes the top 20 most popular downtown venues to crowd out every eatery in surrounding neighborhoods.
+Tap `☆ Star` on any winning establishment to manage a personal shortlist completely offline (`wte_starred_places` in `localStorage`, with automatic in-memory fallback when browser site data is blocked):
 
-To solve this, `eat.trinhism.com` implements an **Adaptive Spatial Quadrant Search Engine** that dynamically recalibrates its sub-circle geometry based on your active search radius (5, 10, or 15 miles):
+*   **100-Spot Ring & Cross-Tab Synchronization**: Stores up to **100 Starred Places**. Adding spot #101 automatically retires the oldest saved restaurant and names it in the notification banner. Any edit syncs immediately across multiple browser tabs and installed PWA windows via `storage` events (re-reading fresh state on every mutation), and the entire modal scrolls smoothly on short/landscape phone screens.
+*   **Copy, Web Share, CSV (Excel-Ready) & Markdown**:
+    *   **Copy / Web Share**: Numbered text list with direct Google Maps links.
+    *   **Export `.csv`**: Formula-injection sanitized and prefixed with a **UTF-8 BOM** so Microsoft Excel renders accented café and restaurant names cleanly.
+    *   **Export `.md`**: Portable Markdown table/list ready for Notes, Notion, or Obsidian.
+*   **Google Maps Shortlist (`map_action=shortlist`)**: Reuses existing Pro-tier `place.id` fields to open up to **20 real pins** together inside Google Maps at **$0.00 extra API cost** (automatically chunking lists larger than 20 into consecutive 20-pin links), plus per-row **Save in Maps** deep links.
+
+---
+
+## 🧭 Adaptive Spatial Quadrant Search (80–150+ Candidates)
+
+Because `Place.searchNearby` caps each call at **20 places**, `eat.trinhism.com` queries a 5-part geometric footprint on each uncached search:
 
 ```
                   [ North Quadrant ]
@@ -43,95 +50,27 @@ lng -offset, r=QUAD    Pop + Dist       lng +offset, r=QUAD
                lat -offset, r=QUAD_RADIUS
 ```
 
-### How It Works:
-1. **Dual-Ranking Center Circle**: Simultaneously queries the user's full radius by both `POPULARITY` (the top 20 most famous spots) and `DISTANCE` (the 20 closest spots to the pin).
-2. **Four Adaptive Quadrant Sub-Circles**: In parallel, queries 4 offset sub-circles shifted North, South, East, and West. The geometry adapts dynamically to the chosen radius:
-   * **Full Radius (`FULL_RADIUS`)**: `radiusMiles * 1,609.344 meters` (8.05 km for 5 mi, 16.09 km for 10 mi, 24.14 km for 15 mi).
-   * **Quadrant Radius (`QUAD_RADIUS`)**: `FULL_RADIUS * 0.56` (2.8 mi for 5 mi, 5.6 mi for 10 mi, 8.4 mi for 15 mi).
-   * **Directional Offset**: `radiusMiles * 0.44` North/South and East/West.
-   Because `44% offset + 56% radius = 100%`, every quadrant sub-circle remains precisely tangent to the outer search perimeter without overflowing.
-3. **Dynamic Haversine Boundary Guard**: All candidate places returned by quadrant queries are validated against the user's active coordinates via [`calculateDistanceMiles()`](#). Any spot exceeding `radiusMiles + 0.25 miles` is discarded.
-4. **Result Pool**: Expands the candidate pool from 20 places to **80–150+ unique establishments** on a single spin with zero added API billing tier cost.
+1. **Dual-Ranking Center Circle (`FULL_RADIUS`)**: Queries both `POPULARITY` and `DISTANCE` across `radiusMiles * 1,609.344` meters.
+2. **Four Offset Quadrants (`QUAD_RADIUS = FULL_RADIUS * 0.56`)**: Shifted `0.44 * radiusMiles` North, South, East, and West so `44% offset + 56% radius = 100%` stays tangent inside the outer circle.
+3. **Deduplication & Haversine Guard**: Merges by `place.id`, filters out `CLOSED_PERMANENTLY` / `CLOSED_TEMPORARILY` venues, and rejects outliers beyond `radiusMiles + 0.25`.
 
 ---
 
-## 📳 Accelerometer Shake Detection
+## 🍷 Fine Dining Solo vs. Combo Scoping
 
-To make decision-making tactile and fun, `eat.trinhism.com` listens to physical device movement using the native HTML5 `devicemotion` API:
-
-```javascript
-// Multi-axis delta calculation
-const deltaX = Math.abs(currentX - lastX);
-const deltaY = Math.abs(currentY - lastY);
-const deltaZ = Math.abs(currentZ - lastZ);
-const totalDelta = deltaX + deltaY + deltaZ;
-
-// Threshold & Debounce Cooldown
-if (totalDelta > 19 && (now - lastShakeTime > 2000)) {
-  lastShakeTime = now;
-  triggerSpin();
-}
-```
-
-*   **Multi-Axis Sensitivity**: Tunes accelerometer deltas across X, Y, and Z axes to distinguish deliberate shakes from gentle walking or picking up the phone.
-*   **2-Second Cooldown**: Prevents multiple accidental re-spins while the phone is still in motion.
-*   **iOS Safari Early Activation**: Rather than waiting for a specific button click, the app requests motion permissions on the first user interaction anywhere on the document (such as tapping a category chip or the interactive shake status pill).
+*   **Solo Fine Dining**: When **🍷 Fine Dining** is the only selected cuisine, casual spots (cafes, bars, bakeries, taco shops, fast food) are excluded directly from Google's search query.
+*   **Fine Dining + Other Cuisines**: When combined with another category (e.g., *Fine Dining + Pizza* or *Fine Dining + Latin*), those casual exclusions are omitted from the Places API request so Pizza/Latin places still appear, while internal candidate checks strictly enforce `FINE_DINING_EXCLUDED_TYPES` on Fine Dining picks.
 
 ---
 
-## 🏷️ Establishment Classification Badges
+## 📳 Shake Detection, Accessibility & Native Deep Links
 
-Google Places API returns an array of primary and secondary `types` for each location. `eat.trinhism.com` parses these types and applies whole-word regex heuristics to badge the winner:
-
-| Badge | Criteria & Detection Heuristics |
-| :--- | :--- |
-| **🚚 Food Truck / Stand** | Matches explicit name regex `/\b(food\s*truck\|food\s*trailer\|taco\s*truck\|taco\s*trailer\|food\s*cart)\b/i`, or places where `primaryType` is `meal_takeaway` without sit-down `restaurant` or `bar` tags. (Excludes sit-down burger stands). |
-| **🍽️ Dine-In / Restaurant** | Matches standard sit-down dining rooms, bistros, grills, and restaurants. |
+*   **Multi-Axis Accelerometer**: Listens to `devicemotion` (`deltaX + deltaY + deltaZ > 19`, 2-second cooldown) and activates iOS Safari motion permission early on first interaction.
+*   **Full Keyboard & Screen Reader Support**: Cuisine chips announce `aria-pressed` and `aria-expanded`; status banners and spin results announce via `role="status"`; modals trap `Tab`, close on `Esc`, and return focus cleanly; pressing *Spin Again* or *Cancel* returns focus to the main Spin button instead of dropping focus when secondary buttons hide.
+*   **Zero-Cost Deep Links & Food Truck Heuristics**: Classifies winners as `🚚 Food Truck / Stand` or `🍽️ Dine-In / Restaurant`, then links directly to **Google Maps Navigation (`Let's Go`)**, **Place Overview (`View Details`)** for free menus/hours/reviews, and **Web Share / Clipboard (`Share`)**, alongside an interactive dark-theme (`colorScheme: DARK`) Google Map with `AdvancedMarkerElement`.
 
 ---
 
-## 🍷 Strict Fine Dining Scoping
+## 💜 Header Support Pill & Collapsible Bottom Drawer
 
-To ensure that searching for **🍷 Fine Dining** exclusively surfaces true upscale dinner establishments (and never casual bakeries, creperies, or pubs that happen to carry a French cuisine tag), the engine employs a two-tier filter:
-
-1. **Mandatory Type**: The place must carry Google's official `fine_dining_restaurant` tag.
-2. **Primary Type Guard (`FINE_DINING_EXCLUDED_TYPES`)**: The establishment's `primaryType` cannot be a cafe, bakery, dessert shop, breakfast diner, fast-food joint, or pub.
-3. **Bar & Takeaway Tag Support**: Because world-class steakhouses (like Perry's, The Capital Grille, Eddie V's) and fine dining rooms (like Uchi, Emmer & Rye) frequently feature full cocktail bars or takeout options as secondary tags, secondary `bar` or `meal_takeaway` tags are permitted as long as the venue's `primaryType` is a restaurant or fine dining room.
-
----
-
-## 🗺️ Interactive Dark-Slate Map Reveal
-
-Once the winning spot is selected:
-* An embedded Google Map container smoothly transitions into view below the restaurant card.
-* Styled in a custom dark-slate aesthetic matching the app's palette.
-* Features Google's modern `AdvancedMarkerElement` centered precisely on the restaurant's geographic coordinates with an interactive pin drop animation.
-
----
-
-## 🚀 Native Deep Links & Social Actions
-
-Rather than loading bloated external widgets, the winner card provides three instant, lightweight native actions:
-
-### 1. 🚗 Let's Go (Turn-by-Turn GPS Navigation)
-* Generates a direct Google Maps Navigation URL:
-  `https://www.google.com/maps/dir/?api=1&destination={LAT,LNG}&destination_place_id={PLACE_ID}`
-* Opens directly in the native Google Maps app on iOS or Android, immediately calculating driving routes and traffic.
-
-### 2. 📋 View Details (Free Native Google Maps Overview)
-* Generates a direct Google Maps search link:
-  `https://www.google.com/maps/search/?api=1&query={NAME}&query_place_id={PLACE_ID}`
-* Provides users with live opening hours, menus, patron photos, atmosphere ratings, and reviews inside Google's native interface—all **without incurring Google Places Advanced or Atmosphere API fees**.
-
-### 3. 📤 Share Spot (Web Share API)
-* Uses native mobile sharing (`navigator.share()`) so you can send the restaurant name, address, and Google Maps link directly to friends via iMessage, WhatsApp, Slack, or SMS.
-* On desktop browsers without Web Share support, it automatically copies the Google Maps link to the clipboard with visual button confirmation (`✓ Copied Link!`).
-
----
-
-## 💜 Collapsible Support & Donation Panel
-
-The bottom support panel features:
-* **Direct Donation QR Codes**: High-contrast, scannable QR codes and deep links for **Venmo** (`@TonyLTrinh`), **PayPal** (`paypal.me/Genghis1227`), and **Zelle** (`tony@trinhism.com`).
-* **Trinhism Labs Ecosystem**: Companion tools including QuickCatch, FinanceWidget, 401(k) Optimizer, Tournament Director, Cash Game Director, and CuratedLists.
-* **Support & Documentation Hub**: Contact link to `support [at] trinhism.com` and documentation links to the [Trinhism Wiki](https://trinhism.com/wiki/wheretoeat/).
+Both the quiet **`💜 Support`** header button (opening a focus-trapped dialog modal) and the bottom drawer provide scannable Venmo (`@TonyLTrinh`), PayPal (`paypal.me/Genghis1227`), and Zelle QR codes, Trinhism Labs companion links, and **support [at] trinhism.com**.

@@ -1,12 +1,8 @@
 +++
 title = "Poker Tournament Director"
 type = "docdock"
-weight = 30
+weight = 40
 +++
-
-<p align="center">
-  <img src="/wiki/images/poker-logo.png" alt="Poker Tournament Director Logo" width="120" />
-</p>
 
 # Poker Tournament Director Hub
 

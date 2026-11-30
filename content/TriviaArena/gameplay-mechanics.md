@@ -14,10 +14,11 @@ Trivia Arena is engineered for maximum energy, tight competition, and effortless
 When playing in **Grid Board** mode:
 
 1. **Board Navigation**: The board displays your categories across columns and point tiles ($100, $200, $300, $400, $500) down each row.
-2. **Current Turn Indicator**: The team whose turn it is to pick is illuminated with a prominent glowing badge and audio prompt.
-3. **Tile Selection**: The active team picks any unclaimed tile. Higher point values trigger harder question prompts with steeper difficulty curves.
-4. **Question Modal Reveal**: The board dims, opening a broadcast-grade question card displaying:
-   * The active Category & Point Stake.
+2. **Hot Seat Turn Spotlight**: A dedicated glowing banner above both the **6×5 Grid Board** (`grid-hotseat-bar`) and the **Manual Category Picker** highlights the active team's color, seat number, and turn status across living-room TVs.
+3. **Tile Selection & Point Stakes**: The active team picks any unclaimed tile. Higher point values trigger harder question prompts with steeper difficulty curves, with Grid Board tiles explicitly badged **`+pts / -pts`**.
+4. **Enforced Jeopardy Negative Scoring**: In **Grid Board** mode, a wrong answer or expired timer **deducts** the full clue value from the answering team's score (displaying negative totals in rose-red on the leaderboard), while Gauntlet/Round mode remains penalty-free.
+5. **Question Modal Reveal**: The board dims, opening a broadcast-grade question card displaying:
+   * The active Category & Point Stake (`+pts / -pts` in Grid Board mode).
    * The question stem in high-legibility bold typography.
    * Four multiple-choice options (`A`, `B`, `C`, `D`).
    * A visual shrinking countdown progress bar.
@@ -34,12 +35,12 @@ When playing in **Grid Board** mode:
 
 ## ⚡ The 50% Steal Mechanic
 
-If the active team selects the incorrect option or runs out of time:
+If the active team selects the incorrect option or runs out of time (deducting the full clue value in Grid Board mode):
 
 1. **Steal Window Activation**: The question card transitions into **STEAL MODE**.
-2. **Half-Value Stakes**: Opposing teams can claim **50% of the original question value** (e.g., $150 on a $300 tile).
+2. **Half-Value Reward & Risk**: Opposing teams can claim **50% of the original question value** (e.g., `+150 pts` on a `300 pt` tile). In Grid Board mode, missing or timing out on a steal attempt also deducts **50% of the tile value** (`-150 pts`).
 3. **Turn Rotation or Free-For-All**: The host can call upon the team that buzzed in first, or follow the natural turn order rotation.
-4. **Passing the Steal**: If no opposing team wishes to risk an answer, press **`S`** on the keyboard (or click **Pass Steal**) to dismiss the question and return to the main board with zero point penalty.
+4. **Passing the Steal**: If no opposing team wishes to risk an answer, press **`S`** on the keyboard (or click **Pass Steal**) to dismiss the question cleanly with **zero point penalty**.
 
 ---
 
