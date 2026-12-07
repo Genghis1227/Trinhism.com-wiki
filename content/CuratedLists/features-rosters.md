@@ -36,7 +36,8 @@ CuratedLists features a synchronized multi-user tasting room engine designed for
 3. **Multi-Judge Radar Polygons**:
    * As judges submit ratings on their own phones, the master room display overlays each individual judge's sensory polygon in translucent accent colors.
    * A thick, high-contrast white polygon renders the **Group Consensus Average**.
-4. **Flight Standings Leaderboard**: Once the host initiates the reveal, the app unmasks all contender identities, calculates the Group Consensus CBI, and awards flight podium honors.
+4. **Weighted Consensus & Leaderboard**: Once the host initiates the reveal, the app unmasks all contender identities, computes the **Group Consensus CBI** applying the roster's criterion weights (matching solo rating calculations) with unified **S / A / B / C / D** tier cutoffs, and awards flight podium honors.
+5. **Browser-Bound Guest Seats**: Guests can join rooms without creating an account. Each guest seat binds a private secret to that browser (only its cryptographic hash is stored in `tasting_participants.guest_secret_hash`), letting the guest rate during the flight and claim those scores after signing in. *(A guest who clears site data rejoins as a new seat.)*
 
 ---
 
@@ -74,6 +75,6 @@ flowchart LR
 
 ## 🌐 SSRF-Guarded OpenGraph Scraper
 
-*   **Security First**: Dedicated edge endpoint (`/api/metadata/parse-url`) with IP validation that rejects private IPv4 subnets (RFC 1918), localhost loopbacks, and AWS/cloud metadata services (`169.254.169.254`).
+*   **Security First (IPv4 & IPv6 SSRF Protection)**: Dedicated Worker route (`/api/metadata/parse-url`) validates resolved addresses across both **IPv4 and IPv6** ranges, rejecting private subnets (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, ULA), localhost loopbacks (`127.0.0.1`, `::1`), link-local ranges, and cloud metadata endpoints (`169.254.169.254`).
 *   **Domain Archetypes**: Custom parsers for Steam, Google Maps, Apple Maps, YouTube, and Spotify.
 *   **Edge Cache**: Metadata is stored in Upstash Redis for 24 hours keyed by URL SHA-256 hash.

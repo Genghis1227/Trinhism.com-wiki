@@ -18,21 +18,22 @@ The **Bonus Calculator** mirrors standard U.S. supplemental wage payroll sequenc
 2. **Gross Bonus**
    $$\text{Gross Bonus} = \text{Eligible Bonus Salary} \times \frac{\text{Bonus Target \%}}{100}$$
 
-3. **Traditional 401(k) & Taxable Bonus**
-   $$\text{Traditional 401(k)} = \text{Gross Bonus} \times \frac{\text{Traditional 401(k) \%}}{100}$$
+3. **Traditional 401(k) Clamping & Taxable Bonus**
+   $$\text{Requested Trad} = \text{Gross Bonus} \times \frac{\text{Traditional 401(k) \%}}{100}$$
+   $$\text{Traditional 401(k)} = \min\left(\text{Requested Trad},\ \max(0,\ \text{Gross Bonus} - \text{Min Taxable for FICA})\right)$$
    $$\text{Taxable Bonus} = \max\left(0,\ \text{Gross Bonus} - \text{Traditional 401(k)}\right)$$
-   Pre-tax Traditional 401(k) contributions reduce the wages subject to Federal and State supplemental income taxes.
+   Pre-tax Traditional 401(k) contributions reduce wages subject to Federal and State supplemental income taxes, while mandatory FICA (`6.20%` SS + `1.45%` Medicare) still applies to your full Gross Bonus. When a high Traditional 401(k) `%` would leave insufficient taxable wages to pay FICA plus income taxes on those remaining wages, `computeBonusScenario()` automatically clamps `Traditional 401(k)` to `maxTradDollars` (`401(k) Clamped` alert).
 
-4. **Federal & State Supplemental Income Taxes** *(applied to Taxable Bonus)*
-   $$\text{Federal Supplemental Tax} = \text{Taxable Bonus} \times 22.0\%$$
+4. **Two-Tier Federal & State Supplemental Income Taxes** *(applied to Taxable Bonus)*
+   $$\text{Federal Supplemental Tax} = \begin{cases} \text{Taxable Bonus} \times 22.0\%, & \text{if } \text{Taxable Bonus} \le \$1{,}000{,}000 \\ (\$1{,}000{,}000 \times 22.0\%) + ((\text{Taxable Bonus} - \$1{,}000{,}000) \times 37.0\%), & \text{otherwise} \end{cases}$$
    $$\text{State Supplemental Tax} = \text{Taxable Bonus} \times \frac{\text{State Tax \%}}{100}$$
-   Under IRS Publication 15, employers using the percentage method withhold a flat **22%** Federal rate on supplemental wages (`37%` on supplemental wages exceeding $1,000,000 in a year). Any over- or under-withholding settles against your actual marginal income tax bracket when you file your return. *(When State Tax is `0%`, the State Supplemental Tax row is omitted from the table.)*
+   Under IRS Publication 15, employers withhold a flat **22%** Federal rate on supplemental wages up to `$1,000,000` and a mandatory **37%** on excess taxable supplemental wages above `$1,000,000` (`computeFedSuppTax`). Any over- or under-withholding settles against your true marginal income tax bracket when you file your return. *(When State Tax is `0%`, the State Supplemental Tax row is omitted from the table.)*
 
-5. **FICA Payroll Taxes** *(applied to Full Gross Bonus)*
+5. **FICA Payroll Taxes & 2026 IRS Cap Notes** *(applied to Full Gross Bonus)*
    $$\text{Social Security (OASDI)} = \text{Gross Bonus} \times 6.20\%$$
    $$\text{Medicare} = \text{Gross Bonus} \times 1.45\%$$
    > [!IMPORTANT]
-   > Pre-tax Traditional 401(k) deferrals **do not reduce FICA wages**. Social Security (`6.20%`) and Medicare (`1.45%`) are always assessed on your full **Gross Bonus**.
+   > Pre-tax Traditional 401(k) deferrals **do not reduce FICA wages**. Social Security (`6.20%`) and Medicare (`1.45%`) are always assessed on your full **Gross Bonus**. Note that Social Security stops once combined YTD wages reach the **2026 OASDI wage base (`$184,500`)**, while earned wages above **`$200,000`** incur an additional **`0.9%` Medicare surtax**.
 
 6. **After Taxes & Effective Tax Rate**
    $$\text{Total Taxes} = \text{Federal} + \text{State} + \text{Social Security} + \text{Medicare}$$

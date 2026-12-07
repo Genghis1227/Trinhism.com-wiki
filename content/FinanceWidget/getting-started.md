@@ -16,7 +16,7 @@ To run FinanceWidget and configure your visual trackers, ensure you have:
 
 *   **Operating System**: Windows 10 or Windows 11 (x64 architecture).
 *   **System WebView2**: [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/en-us/microsoft-edge/webview2/) installed (pre-installed on Windows 11 and up-to-date Windows 10 devices).
-*   **Google Account (Optional)**: Recommended for logging in to optimize layout rendering stability when using the Google Finance Beta Site.
+*   **Google Account (Optional)**: Use **Sign in to Google** from any widget or the system tray to open the dedicated sign-in window and persist your authenticated session.
 *   **Google Finance Format Tickers**: Tickers must be entered in the exchange-prepended format (e.g. `SCHD:NYSEARCA` or `JEPQ:NASDAQ`).
 
 ---
@@ -50,7 +50,7 @@ FinanceWidget runs quietly in the background to keep your taskbar clean:
 ### Step 4: Position and Configure the View
 1.  **Move & Resize**: Drag the widget by the gray top handle (or the top 20px interactive strip when title bars are hidden) and resize from any edge or the bottom-right corner.
 2.  **Keep on Top & Borderless HUD**: Right-click any widget to pin **Keep on Top**, select **Refresh** (or use the title-bar refresh button), or check **Hide Title Bars** from the tray menu for a clean, graph-only overlay.
-3.  **Google Login**: Right-click a widget and select **Login to Google** (followed by **Return to Finance**) for cleaner Google Finance Beta site rendering—login cookies persist across restarts.
+3.  **Sign in to Google**: Right-click any widget or the system tray icon and choose **Sign in to Google** to authenticate in a clean, dedicated sign-in window. Once sign-in completes, the window closes automatically and refreshes all open widgets with your session.
 
 > [!TIP]
 > All widget configurations (window position, dimensions, ticker target, and layout options) are saved automatically to your local state files.

@@ -15,8 +15,8 @@ When playing in **Grid Board** mode:
 
 1. **Board Navigation**: The board displays your categories across columns and point tiles ($100, $200, $300, $400, $500) down each row.
 2. **Hot Seat Turn Spotlight**: A dedicated glowing banner above both the **6×5 Grid Board** (`grid-hotseat-bar`) and the **Manual Category Picker** highlights the active team's color, seat number, and turn status across living-room TVs.
-3. **Tile Selection & Point Stakes**: The active team picks any unclaimed tile. Higher point values trigger harder question prompts with steeper difficulty curves, with Grid Board tiles explicitly badged **`+pts / -pts`**.
-4. **Enforced Jeopardy Negative Scoring**: In **Grid Board** mode, a wrong answer or expired timer **deducts** the full clue value from the answering team's score (displaying negative totals in rose-red on the leaderboard), while Gauntlet/Round mode remains penalty-free.
+3. **Tile Selection & Strict Point Tiers**: The active team picks any unclaimed tile. Higher point values trigger harder question prompts with steeper difficulty curves, with Grid Board tiles strictly validated to `$100`–`$500` stakes (badged **`+pts / -pts`**) compared to `$25` / `$50` / `$100` tiers in standard/Gauntlet rounds.
+4. **Enforced Jeopardy Negative Scoring**: In **Grid Board** mode, a wrong answer or expired timer **deducts** the full clue value from the answering team's score (displaying negative totals in rose-red on the refreshed live leaderboard), while Gauntlet/Round mode remains penalty-free.
 5. **Question Modal Reveal**: The board dims, opening a broadcast-grade question card displaying:
    * The active Category & Point Stake (`+pts / -pts` in Grid Board mode).
    * The question stem in high-legibility bold typography.

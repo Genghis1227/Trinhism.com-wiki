@@ -11,7 +11,7 @@ Ambiently ships a single-command multi-architecture Docker container (`linux/amd
 
 ## Part 1: Docker & Home Server Self-Hosting (`amd64` & `arm64`)
 
-The official image (`ghcr.io/genghis1227/ambiently:latest`) weighs ~55 MB on non-root `node:22-alpine` (`read_only: true`, `cap_drop: [ALL]`, `/tmp` tmpfs) and supports x86_64 PCs/NAS boxes as well as ARM64 Raspberry Pi boards and Apple Silicon Macs.
+The official image (`ghcr.io/genghis1227/ambiently:latest`) weighs ~55 MB on non-root `node:22-alpine` (`read_only: true`, `cap_drop: [ALL]`, `/tmp` tmpfs, `mem_limit: 512m`, `pids_limit: 128`) and supports x86_64 PCs/NAS boxes as well as ARM64 Raspberry Pi boards and Apple Silicon Macs.
 
 ### 1.1 Quick Start with Docker / Docker Compose
 
@@ -57,9 +57,15 @@ services:
       - TZ=${TZ:-America/Chicago}
       - SUPABASE_URL=${SUPABASE_URL:-}
       - SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY:-}
+      - TURNSTILE_SITE_KEY=${TURNSTILE_SITE_KEY:-}
       - AMBIENTLY_ALLOW_PRIVATE_FEEDS=${AMBIENTLY_ALLOW_PRIVATE_FEEDS:-false}
       - AMBIENTLY_API_KEY=${AMBIENTLY_API_KEY:-}
+      - AMBIENTLY_ALLOWED_HOSTS=${AMBIENTLY_ALLOWED_HOSTS:-}
       - AMBIENTLY_TRUST_PROXY=${AMBIENTLY_TRUST_PROXY:-false}
+      - AMBIENTLY_TRUSTED_PROXY_IPS=${AMBIENTLY_TRUSTED_PROXY_IPS:-}
+      - AMBIENTLY_FRAME_ANCESTORS=${AMBIENTLY_FRAME_ANCESTORS:-}
+    mem_limit: 512m
+    pids_limit: 128
     read_only: true
     cap_drop:
       - ALL
@@ -94,9 +100,13 @@ All Docker variables inject dynamically at startup via `/config.js`—**no image
 | `TZ` | `America/Chicago` | Container timezone for logs and date fallbacks. |
 | `SUPABASE_URL` | *(empty)* | Optional Supabase project URL injected dynamically into `/config.js` for multi-device Realtime cloud sync. |
 | `SUPABASE_ANON_KEY` | *(empty)* | Optional Supabase publishable `anon` key (never expose `service_role`). |
-| `AMBIENTLY_ALLOW_PRIVATE_FEEDS` | `false` | Set to `true` **only on trusted home networks** to allow `http://`, RFC1918 LAN (`192.168.x.x`, `10.x.x.x`, `172.16-31.x.x`), Tailscale (`100.64.0.0/10`), and `.local`/`.lan` endpoints for **Calendars (`.ics`), RSS feeds, and Home Lab / Home Assistant / LAN Camera Snapshots**. Loopback (`127.0.0.1`/`localhost`) and cloud metadata (`169.254.169.254`) remain blocked at all times (`server/addressGuard.ts`), and `/api/reader`, `/api/web-proxy`, and `/api/metadata` never reach private LANs. |
+| `TURNSTILE_SITE_KEY` | *(empty)* | Optional Cloudflare Turnstile site key injected via `/config.js` (or `VITE_TURNSTILE_SITE_KEY` at build time) for Email OTP & PIN reset verification. |
+| `AMBIENTLY_ALLOW_PRIVATE_FEEDS` | `false` | Set to `true` **only on trusted home networks** to allow `http://`, RFC1918 LAN (`192.168.x.x`, `10.x.x.x`, `172.16-31.x.x`), Tailscale (`100.64.0.0/10`), and `.local`/`.lan`/`.home.arpa`/`.internal` endpoints for **Calendars (`.ics`), RSS feeds, and Home Lab / Home Assistant / LAN Camera Snapshots**. Under the **DNS-Rebinding Home-Network Gate**, LAN access works only when opened by IP literal, single-label hostname, or `.local`/`.lan`/`.home.arpa`/`.internal` unless `AMBIENTLY_ALLOWED_HOSTS` or `AMBIENTLY_API_KEY` is configured (public domain hosts in `AMBIENTLY_ALLOWED_HOSTS` also require `AMBIENTLY_API_KEY`). Loopback (`127.0.0.1`/`localhost`) and cloud metadata (`169.254.169.254`) remain blocked at all times (`server/addressGuard.ts`), and `/api/reader`, `/api/web-proxy`, and `/api/metadata` never reach private LANs. |
+| `AMBIENTLY_ALLOWED_HOSTS` | *(empty)* | Comma-separated allowlist of hostnames (or `host:port`) permitted to access the self-hosted server (required if reaching a private-feeds server over a custom domain name). |
 | `AMBIENTLY_API_KEY` | *(empty)* | Optional shared secret required on `/api/*` proxy routes when exposing a self-hosted instance through a reverse proxy. |
 | `AMBIENTLY_TRUST_PROXY` | `false` | Reverse proxy header trust policy (`false`, `true`, or `cloudflare`). Enable when running behind Caddy, Nginx, Cloudflare Tunnel, or Tailscale Serve so `X-Forwarded-Proto` (HSTS) and client IP headers are honored cleanly. |
+| `AMBIENTLY_TRUSTED_PROXY_IPS` | *(empty)* | Comma-separated extra reverse-proxy peer IPs trusted for forwarded headers (loopback and RFC1918/ULA peers are trusted automatically when `AMBIENTLY_TRUST_PROXY` is enabled). |
+| `AMBIENTLY_FRAME_ANCESTORS` | `'self'` | Optional override for the CSP `frame-ancestors` directive (e.g., to embed Ambiently inside Home Assistant dashboards or Grafana). |
 
 ### 1.5 Reverse Proxy & HTTPS (`Secure Context`)
 
@@ -171,8 +181,8 @@ Reboot (`sudo reboot`) to launch directly into fullscreen Chromium Kiosk.
 
 *   **Why did Google Calendar `HTTP 429` errors stop after switching to Docker?**
     Public serverless hosts share outbound IPs across thousands of sites, occasionally triggering upstream calendar rate limits. Self-hosting fetches `.ics` feeds directly from your residential ISP IP paired with Ambiently's 15-minute SHA-256 cache and `ETag` `304` revalidation.
-*   **Home Lab / Home Assistant tiles show blocked or unreachable errors.**
-    Verify `AMBIENTLY_ALLOW_PRIVATE_FEEDS=true` is set in `.env` / `compose.yaml` on your self-hosted Docker or Pi instance. Hosted Cloudflare Pages workers cannot reach private RFC1918 LAN or `.local` addresses, and loopback (`127.0.0.1` / `localhost`) always remains blocked for SSRF safety.
+*   **Home Lab / Home Assistant tiles show `lanBlockedByHost` or blocked LAN errors.**
+    Verify `AMBIENTLY_ALLOW_PRIVATE_FEEDS=true` is set in `.env` / `compose.yaml` on your self-hosted Docker or Pi instance. If opening the dashboard through a custom multi-label domain name rather than an IP address, single-word hostname, or `.local`/`.lan` name, add that host to `AMBIENTLY_ALLOWED_HOSTS` (and pair public domains with `AMBIENTLY_API_KEY`). Loopback (`127.0.0.1` / `localhost`) and cloud metadata endpoints always remain blocked for SSRF safety.
 *   **My Raspberry Pi screen still turns black after 10 minutes on Wayland.**
     Confirm OS screen blanking is disabled in `sudo raspi-config` (**Display Options → Screen Blanking → No**) and reboot.
 *   **How do I view Docker server logs or update a Standalone Pi?**

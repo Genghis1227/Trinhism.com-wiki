@@ -52,14 +52,16 @@ At the bottom of the workspace, the **Need Full-Year Paycheck Pacing?** bar dyna
 
 ## 4. Troubleshooting & FAQ
 
-### Why is Federal tax locked at 22%?
-Under IRS Publication 15, bonuses are categorized as **supplemental wages**, and most employers using the percentage withholding method apply a flat **22%** Federal withholding rate (or `37%` once cumulative supplemental wages exceed `$1,000,000`). That flat `22%` rate is only payroll withholding—any difference between `22%` and your true marginal tax bracket reconciles when you file your annual tax return.
+### Why is Federal tax modeled at 22% (and 37% above $1M)?
+Under IRS Publication 15, bonuses are categorized as **supplemental wages**, and most employers using the percentage withholding method apply a flat **22%** Federal withholding rate up to `$1,000,000` and a mandatory **37%** rate on taxable supplemental wages exceeding `$1,000,000`. That withholding is only an upfront payroll estimate—any difference between supplemental withholding and your true marginal tax bracket reconciles when you file your annual tax return.
 
 ### Why didn't changing Traditional 401(k) % lower my Social Security or Medicare tax?
-Traditional 401(k) deferrals are exempt from Federal (and most State) income tax withholding, but **FICA payroll taxes (`6.2%` Social Security + `1.45%` Medicare) still apply to 100% of your Gross Bonus** until you pass the annual Social Security wage-base limit for the year.
+Traditional 401(k) deferrals are exempt from Federal (and most State) income tax withholding, but **FICA payroll taxes (`6.2%` Social Security + `1.45%` Medicare) still apply to 100% of your Gross Bonus** until YTD wages reach the **2026 Social Security wage-base limit (`$184,500`)** (and note the additional **`0.9%` Medicare tax** applies above `$200,000` in annual wages).
 
-### Why did my Roth 401(k) contribution get clamped?
-Because **Roth 401(k)** contributions are post-tax deductions calculated as a percentage of **Gross Bonus**, entering a very high combination of Traditional + Roth percentages can leave less **After Taxes** cash than your requested Roth dollar amount. When that happens, the calculator automatically clamps **Roth Dollars** to your available **After Taxes** pay and displays the **Roth Clamped** warning so **Bonus Take-Home** never drops below `$0.00`.
+### Why did my Traditional or Roth 401(k) contribution get clamped?
+Because **FICA taxes (`7.65%`) apply to 100% of Gross Bonus** even when pre-tax Traditional 401(k) deferrals approach `100%`, the engine enforces two net-pay safety guards:
+*   **401(k) Clamped**: Clamps extreme Traditional 401(k) `%` elections (`maxTradDollars`) so remaining taxable pay always covers mandatory FICA plus Federal/State supplemental taxes on those remaining wages.
+*   **Roth Clamped**: Clamps post-tax **Roth 401(k)** contributions to your remaining **After Taxes** cash so **Bonus Take-Home** never drops below `$0.00`.
 
 ### Is my compensation data sent anywhere?
 **No.** All calculations execute purely in client-side JavaScript inside your browser tab, and scenarios only persist in your own browser's `localStorage`.

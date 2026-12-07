@@ -41,7 +41,7 @@ Below the 6 core fields sits a collapsible **Assumptions** bar (`Assumptions: 6%
 *   **Corp Match (%)** (`0%` – `100%`, default `6%`): Maximum percentage of your gross bonus that your employer matches based on your combined Traditional + Roth 401(k) deferral rate.
 *   **State Tax (%)** (`0%` – `50%`, default `0%`): Optional flat state supplemental income tax rate withheld on taxable bonus wages (after Traditional 401(k) deferrals).
 *   **Reset**: Restores `Corp Match` (`6%`) and `State Tax` (`0%`) back to defaults without wiping your salary or bonus variables.
-*   **Locked Statutory Federal Rates**: Read-only reminder that Federal supplemental withholding (`22%`), Social Security (`6.2%`), and Medicare (`1.45%`) follow standard IRS payroll rules.
+*   **Locked Statutory Federal & FICA Rates**: Read-only reminder that Federal supplemental withholding (`22%` up to `$1,000,000` / `37%` above `$1,000,000`), Social Security (`6.2%`, 2026 wage base `$184,500`), and Medicare (`1.45%`, plus `0.9%` Additional Medicare above `$200,000`) follow IRS payroll rules.
 
 ---
 
@@ -57,4 +57,6 @@ The **Take-Home Figures** card highlights your key outcomes at a glance:
 
 ### Built-In Guardrail Alerts
 *   ⚠️ **Unclaimed Match Alert**: Appears automatically whenever `Gross Bonus > 0`, `Corp Match > 0`, and your combined Traditional + Roth deferral is below the corporate match ceiling. Click **Capture Full Match** to automatically adjust Traditional 401(k) `%` to `max(0, Corp Match % − Roth %)`.
-*   🛡️ **Roth Clamped Alert**: If your requested post-tax Roth 401(k) dollar amount exceeds your remaining **After Taxes** cash, the engine clamps Roth dollars to prevent negative take-home pay and displays the exact clamped amount.
+*   🛡️ **Net-Pay Floor Alerts (`401(k) Clamped` & `Roth Clamped`)**:
+    *   **401(k) Clamped**: If an ultra-high Traditional 401(k) percentage leaves too little taxable pay to cover mandatory FICA (`6.2%` SS + `1.45%` Medicare) and supplemental income taxes, the engine clamps `Traditional 401(k)` to `maxTradDollars` and explains the capped dollar/percentage amount.
+    *   **Roth Clamped**: If your requested post-tax Roth 401(k) dollar amount exceeds your remaining **After Taxes** cash, the engine clamps Roth dollars to prevent negative take-home pay.

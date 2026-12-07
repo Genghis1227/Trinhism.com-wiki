@@ -13,8 +13,8 @@ Trivia Arena features a flexible multi-tier AI generation pipeline designed so a
 
 You do **not** need to sign up for an API key or configure anything to play with live AI questions:
 
-* **Automatically Provided via Trinhism Cloud AI**: Trivia Arena routes requests through a dedicated Cloudflare Pages proxy function (`/api/trivia`) hardened with strict origin validation, `16 KB` payload limits, sliding-window IP rate limiting (`20 req/min`), model allowlisting, and sanitized JSON schema extraction.
-* **Powered by Google Gemini**: The server securely maintains a managed Google Gemini API connection (`GEMINI_API_KEY` server-side secret) to generate live, context-aware multiple-choice trivia questions for any custom topic you type, falling back transparently to the offline bank if upstream models are unavailable.
+* **Automatically Provided via Trinhism Cloud AI**: Trivia Arena routes requests through a dedicated Cloudflare Pages proxy function (`/api/trivia`) hardened with strict origin validation, `16 KB` payload limits, sliding-window IP rate limiting (`20 req/min`), model allowlisting (trying up to **6 candidate Gemini endpoints** across `gemini-3.5-flash-lite`, `gemini-flash-lite-latest`, `gemini-3.8-flash`, `gemini-2.5-flash`, etc.), and strict validation (`validateAndNormalizeQuestion`, `resolveMatchingOption` matching exact answers or `A`–`D`/`1`–`4`/`Option X` prefixes, and `normalizeDedupKey` duplicate filtering).
+* **Powered by Google Gemini**: The server securely maintains a managed Google Gemini API connection (`GEMINI_API_KEY` server-side secret) to generate live, accurate multiple-choice trivia questions with verified point tiers for any custom topic you type, falling back transparently to the offline bank if upstream models are unavailable.
 * **100% Free**: Zero cost, zero logins, and zero configuration for all players.
 
 ---
@@ -25,7 +25,7 @@ If you have no internet access, are playing in an airplane cabin, or experience 
 
 * **Over 300 Hand-Crafted Questions**: Built directly into the client-side bundle.
 * **Diverse Category Coverage**: Spans 80s/90s Tech, Pop Culture, Sci-Fi & Cinema, World Geography, Food & Libations, Science & Nature, Disney & Pixar, Dinosaurs, and Superheroes.
-* **Difficulty Tiers**: Each category includes questions partitioned across 3 difficulty tiers to match point stakes ($100 to $500).
+* **Difficulty Tiers & Accurate Deck Matching**: Each category partitions questions across 3 difficulty tiers mapped accurately to point stakes (`$100`–`$500` in Grid Board mode, `$25`/`$50`/`$100` in standard modes) with improved category matching and deduplication.
 * **Automatic Fallback**: If the AI endpoint times out or cannot be reached, the game gracefully and transparently pulls from the verified offline deck without interrupting match flow.
 
 ---
