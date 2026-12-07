@@ -30,19 +30,19 @@ FinanceWidget uses an optimized rendering cycle to display borderless, overlay-f
                [Renders Transparent Borderless HUD]
 ```
 
-### 1. WebView2 Sandbox Environment
-Each widget you spawn runs inside an isolated Microsoft Edge WebView2 runtime process. The container loads the official Google Finance page for your target ticker (e.g., `https://www.google.com/finance/quote/AAPL:NASDAQ`).
+### 1. Hardened Shared WebView2 Environment
+All widget instances share a single Microsoft Edge WebView2 environment under `%LOCALAPPDATA%\FinanceWidget\WebView2` (allowing execution even from read-only install directories) and are properly disposed when closed. Navigation is strictly locked to HTTPS `www.google.com/finance`, unexpected popups and third-party navigations are blocked, unused WebView2 features (DevTools, host objects, web messages, and autofill) are disabled, and ticker inputs are strictly validated and URL-encoded.
 
-### 2. DOM Injection, Watchlist Stripping & UI Cleanup
-Once page navigation completes, FinanceWidget executes an adaptive cleanup script tuned for both Classic and Beta Google Finance views:
+### 2. Debounced `MutationObserver` Cleanup & Watchlist Stripping
+Once navigation completes, FinanceWidget injects a debounced **`MutationObserver`** cleanup pass (`v1.1.1`) that eliminates continuous 300ms DOM polling and batches layout reads/writes to minimize idle CPU usage:
 *   **Aggressive Watchlist Stripping**: Recursively traverses Shadow DOM trees alongside coordinate bounds detection to strip Google Finance's checkmark/plus watchlist buttons cleanly.
-*   **Structural & Overlay Cleanup**: Removes search bars, `#gb` headers, navigation rails, footers, "Overview", "Financials", and AI Insights panels, and auto-dismisses persistent overlays on startup.
-*   **Dynamic Scroll Correction & Theme Sync**: Stabilizes layout scroll positioning so After Hours X-axis time labels are never clipped, and matches widget backgrounds to Google's Dark Mode (`#131314`) for Beta or clean White for Classic.
+*   **Standard Finance UI Cleanup**: Removes search bars, `#gb` headers, navigation rails, footers, "Overview", "Financials", sidebars, and AI Insights panels, and auto-dismisses persistent overlays on startup.
+*   **Dynamic Scroll Correction & Theme-Synced Backgrounds**: Stabilizes layout scroll positioning so After Hours X-axis time labels are never clipped, and automatically syncs widget backgrounds and drag handles to Google Finance's Dark Mode (`#131314`) or Light Mode (`#ffffff`).
 *   **Isolates Essential Nodes**: Retains the asset name, current quote price, percentage movement, timeframe controls, and responsive chart canvas.
 
-### 3. Data Refresh, Foregrounding & State Persistence
-*   **Manual & Bulk Refresh (`v1.0.0`)**: Click the title-bar refresh button on any widget, right-click → **Refresh**, or choose **Refresh All** from the System Tray context menu to reload every widget simultaneously. Double-clicking the tray icon brings all active widgets to the foreground.
-*   **State Persistence**: Tickers, window coordinates, dimensions, **Keep on Top**, and **Hide Title Bars** settings write locally to:
+### 3. Data Refresh, Foregrounding & Atomic Persistence
+*   **Manual & Bulk Refresh**: Click the title-bar refresh button on any widget, right-click → **Refresh**, or choose **Refresh All** from the System Tray context menu to reload every widget simultaneously. Double-clicking the tray icon brings all active widgets to the foreground.
+*   **Crash-Safe State Persistence**: Tickers, window coordinates, dimensions, **Keep on Top**, and **Hide Title Bars** settings persist via crash-safe atomic writes to:
     `%AppData%\FinanceWidget\appsettings.json`
 
 ---

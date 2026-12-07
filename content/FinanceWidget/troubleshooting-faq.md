@@ -26,7 +26,7 @@ Refer to this page to diagnose layout rendering anomalies, resolve Google Financ
 FinanceWidget is designed as a lightweight client and has some structural boundaries:
 
 *   **Delayed Ticker Data**: Stock and ETF price feeds are subject to Google Finance's standard exchange delays (typically 15 minutes for minor exchanges, though major indices like NASDAQ, NYSE, and Forex remain real-time).
-*   **Manual Google Login Requirement**: Because security cookies are sandboxed locally inside the WebView2 folder, you must manually log in to Google on at least one widget instance when setting up the app for the first time.
+*   **Manual Google Sign-In via Dedicated Window**: Use **Sign in to Google** from any widget or the tray icon to open the isolated login window; cookies stay scoped inside the shared `%LOCALAPPDATA%\FinanceWidget\WebView2` profile.
 *   **No Custom Calculations**: The app only displays stock prices and charts directly from Google Finance. It does not perform custom calculation overlays, compound interest projections, or portfolio yield analytics.
 *   **No Multi-Monitor Auto-Scaling**: High-DPI scaling conflicts can sometimes occur if widgets are moved between monitors with highly mismatched scaling factors (e.g., a 100% 1080p screen and a 200% 4K screen). If a graph becomes blurry, reload the widget to force scaling recalculation.
 
@@ -47,4 +47,4 @@ Yes. To configure FinanceWidget to launch automatically when you turn on your PC
 3.  Cut and paste the new shortcut file directly into the Startup folder.
 
 ### Where is my login information stored?
-Your Google account authentication cookies are managed and secured by Edge WebView2's native local cache, located in your system's temporary application folder. FinanceWidget itself does not capture, read, or export these credentials.
+Your Google account authentication cookies are managed and secured by Microsoft Edge WebView2's native local cache under `%LOCALAPPDATA%\FinanceWidget\WebView2`. The dedicated **Sign in to Google** window shares this profile across widgets, and FinanceWidget itself never reads, logs, or exports your credentials.

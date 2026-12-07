@@ -61,7 +61,7 @@ flowchart TB
 | **Local State & Storage** | [Dexie.js](https://dexie.org/) (`IndexedDB`) + [Zustand](https://github.com/pmndrs/zustand) | Client-first reactivity and durable structured IndexedDB tables (`AmbientlyDB` v6, **13 stores**). |
 | **Media, Security & Parsing** | `libheif-js`, `@mozilla/readability`, `linkedom`, `DOMPurify`, `ical.js`, `fast-xml-parser` | Client-side iOS `.HEIC`/`.HEIF` decoding, sanitized article extraction, and RFC 5545 recurrence parsing. |
 | **Serverless & Docker Runtime** | Cloudflare Pages Functions + Node 22 ESM (`server/index.ts`, `server/addressGuard.ts`) | Identical TypeScript handlers across Cloudflare Edge and the hardened read-only `node:22-alpine` (`dist-server/index.mjs`) container. |
-| **Optional Cloud Sync** | [Supabase](https://supabase.com/) (Auth & Realtime Postgres) | Magic-link sign-in, incremental dirty-scope WebSocket sync, **19 RLS-protected tables**, and 100 MB per-board quota triggers. |
+| **Optional Cloud Sync** | [Supabase](https://supabase.com/) (Auth & Realtime Postgres) | **PKCE** magic-link auth (`flowType: 'pkce'`) + opt-in Turnstile, incremental dirty-scope WebSocket sync, **19 RLS-protected tables**, `pg_advisory_xact_lock` serialized **25 MB** board quota (`private.board_limit_bytes()`), `20`-invite recipient cap, and `private.can_read_dashboard()` usage guard. |
 
 ---
 
@@ -69,7 +69,7 @@ flowchart TB
 
 `src/services/db.ts` manages **13 IndexedDB object stores** via Dexie.js:
 
-1.  **`settings`**: Global kiosk settings (`dockPosition`, `carouselEnabled`, `canvasScheduleEnabled`, `canvasSchedules`, `canvasSwipeEnabled`, `idleScreensaverTimeoutMin`, `idleScreensaverMode`, `nightModeStyle`, `nightModeStart`, `nightModeEnd`, `reduceVisualEffects`, `externalBrowserLinksPolicy`, `wakeLockEnabled`, `pinHash` via `120,000`-iteration PBKDF2-SHA-256, `lockSettingsAccess`, `defaultWidgetStyle`, `confirmWidgetDelete`, `photoAutoSyncInterval`), paired with device-local `localStorage` room filtering (`ambiently_display_room_prefs_v1`).
+1.  **`settings`**: Global kiosk settings (`dockPosition`, `carouselEnabled`, `canvasScheduleEnabled`, `canvasSchedules`, `canvasSwipeEnabled`, `idleScreensaverTimeoutMin`, `idleScreensaverMode`, `nightModeStyle`, `nightModeStart`, `nightModeEnd`, `reduceVisualEffects`, `externalBrowserLinksPolicy`, `wakeLockEnabled`, `pinHash` via `120,000`-iteration PBKDF2-SHA-256 with `pinLength?: 4 | 6`, `lockSettingsAccess`, `defaultWidgetStyle`, `confirmWidgetDelete`, `photoAutoSyncInterval`), paired with device-local `localStorage` room filtering (`ambiently_display_room_prefs_v1`).
 2.  **`tabs`**: Ordered canvas definitions (`id`, `name`, `icon`, `order`, `autoRotateDurationSec`, `isHome`, `enabled`).
 3.  **`widgets`**: Canvas tiles storing normalized viewport coordinates (`xRatio`, `yRatio`, `wRatio`, `hRatio`, `zIndex`, `rotation`, `isFullScreen`), `mobileOrder`, and widget configs. Soft-deleted tiles stay recoverable for 30 days (`deletedWidgets`), while bulky photo arrays, inline `data:` URLs, and Wi-Fi/HA credentials are stripped before Cloud Sync pushes.
 4.  **`notes`**: Sticky notes, checklists, and aisle-grouped shopping lists (`isShoppingList: true`) scoped per board or globally, with monotonic `updatedAt` timestamps and delete/archive precedence tombstones (`deletedNoteTimestamps`).
@@ -83,7 +83,7 @@ flowchart TB
 12. **`routines`**: Singleton household Check-In & Home Rhythms snapshot (`household_routines`) merging concurrent per-device additions and check-in/uncheck timestamps cleanly across Cloud Sync.
 13. **`calendarEvents`**: Singleton local Family Events snapshot (`household_calendar_events`, up to `250` events) tagged by household profile ID with tombstone-aware concurrent merges.
 
-*   **Incremental Dirty-Scope Cloud Sync (`syncMerge.ts`)**: Routine edits tag changed entity scopes (`DirtySyncScopes`) so Cloud auto-pushes reconcile only affected tables, while **Sync Now** and **Restore from Cloud** perform full reconciliation with `mergeConcurrentCloudSettings`.
+*   **Incremental Dirty-Scope Cloud Sync & Quota Hygiene (`syncMerge.ts`, `supabase/schema.sql`)**: Routine edits tag changed entity scopes (`DirtySyncScopes`) so Cloud auto-pushes reconcile only affected tables, while **Sync Now** and **Restore from Cloud** perform full reconciliation (`mergeConcurrentCloudSettings`). Supabase enforces a **25 MB** board storage limit via `pg_advisory_xact_lock` serialization (`private.board_limit_bytes()`), sanitizes `household_profiles.avatar_data_url`, scrubs nested `services[*]`/`cameras[*]`/`homeAssistant` secrets via `strip_plex_tokens_from_config()`, and gates admin usage views with `private.can_read_dashboard()`.
 
 ---
 
@@ -91,7 +91,7 @@ flowchart TB
 
 *   **Native `1:1` Landscape & `9:16` Portrait Rendering**: Renders crisp `w-full h-full` geometry using normalized viewport ratios, automatically adapting `autoLayout.ts` and `canvasBlueprints.ts` for portrait wall displays (`useDisplayOrientation.ts`).
 *   **Zero-Reflow `translate3d` Drag & `O(1)` Memoization**: Cards use `MemoizedCanvasWidgetCard` / `MemoizedCanvasWidgetBody`, ref-backed callbacks, and GPU `translate3d` drag translation with `Ctrl+Z` (20-step) layout undo and `230ms` press-and-hold swipe arbitration (`useCanvasSwipe.ts`).
-*   **Shared Clock Ticker & Occlusion Suspension**: `useSharedClock` aligns ticking widgets to wall-clock boundaries, while `useDisplayActivity` pauses background network polling, animated GIF `<video>` loops, tickers, and photo rotation whenever OLED Night Mode or **Idle Photo / Canvas Screensaver** occludes the board.
+*   **Shared Clock Ticker, Occlusion Suspension & Dialog Cursor Guard**: `useSharedClock` aligns ticking widgets to wall-clock boundaries, `useDisplayActivity` pauses background polling, tab auto-carousel rotation, occluded `MediaEmbedWidget` iframes, animated GIF `<video>` loops, tickers, and photo rotation during OLED Night Mode, hidden tabs, or **Idle Photo / Canvas Screensaver** mode, while `useIdleCursor` uses capture-phase activity listeners and defers cursor hiding whenever modals or GIF pickers (`[role="dialog"]`, `[aria-modal="true"]`) are open.
 
 ---
 
@@ -101,18 +101,18 @@ Both Cloudflare Pages (`functions/api/`) and the self-hosted Node 22 server (`se
 
 | Endpoint | Function |
 | :--- | :--- |
-| **`/api/health`** & **`/config.js`** | Container readiness probe (`{ status: "ok", version, uptimeSec }`) and Workbox-safe runtime Supabase config injection (`Cache-Control: no-store`). |
-| **`/api/ical`** | Normalizes `webcal://`, parses `VEVENT` & `RRULE` recurrences via `ical.js`, 15-minute edge/server cache. |
-| **`/api/rss`** | Parses RSS 2.0 & Atom XML feeds cleanly with private `Cache-Control` caching (`processEntities: false`). |
-| **`/api/finance`** | Zero-key Yahoo Finance stock/ETF/index/crypto quotes, `1d`/`5d`/`1mo` sparklines, and ticker search (`allowedHosts`, 60s cache). |
-| **`/api/sports`** | Zero-key ESPN live scoreboards & team lookup across 8 leagues (`45s` scoreboard / `6h` teams cache). |
+| **`/config.js`** & **`/api/health`** | Container readiness probe (`{ status: "ok", version, uptimeSec }`, minimized on non-loopback requests) and Workbox-safe runtime `SUPABASE_*` / `TURNSTILE_SITE_KEY` config injection (`Cache-Control: no-store`). |
+| **`/api/ical`** | Accepts **`POST` JSON bodies** (`8 KB` bounded reader, `refuseOtherSites`) alongside backward-compatible `GET`; normalizes `webcal://`, enforces `5 MB` / `10,000` VEVENTs / `50,000` occurrences / `2500ms` parse bounds, partitions caches by `isHomeNetworkAllowed()`. |
+| **`/api/rss`** | Parses RSS 2.0 (`2 MB`) & Atom XML (`1 MB` XHTML guard) cleanly with private `Cache-Control` caching (`processEntities: false`). |
+| **`/api/finance`** | Zero-key Yahoo Finance stock/ETF/index/crypto quotes, `1d`/`5d`/`1mo` sparklines, ticker search (`allowedHosts`, 60s cache), and 5-minute negative caching for invalid symbols. |
+| **`/api/sports`** | Zero-key ESPN live scoreboards (dates bounded `±30d`) & team lookup across 8 leagues (`45s` scoreboard / `6h` teams cache). |
 | **`/api/discovery`** | Wikimedia "On This Day" milestones (`6h` cache) paired with an offline monthly fallback pack. |
-| **`/api/homelab`** | `POST` LAN-gated service health checks, HA entity states, opt-in allowlisted HA service controls (`30/min` limit, `maxRedirects: 0`), HA `media_player.*`, and `<= 1.5 MB` raster LAN camera snapshots. |
-| **`/api/reader`** & **`/api/web-proxy`** | Extracts article HTML (`@mozilla/readability` + `linkedom` + browser `DOMPurify`), or serves `sandbox allow-scripts allow-forms allow-popups; frame-ancestors 'self'` web previews (`415` on non-HTML, `60/min` limit). |
-| **`/api/metadata`** | Extracts OpenGraph product metadata/pricing and Schema.org `Recipe` JSON-LD (recursion depth `<= 16`). |
-| **`/api/gphotos`** & **`/api/gdrive`** | Resolves Google Photos shared albums (`snAcKc` RPC pagination, `?rescan=1` cache-bypass) and Google Drive shared folders. |
+| **`/api/homelab`** | `POST` LAN-gated service checks (`<= 6` services, `maxRedirects: 1` when LAN disabled), HA entity states, opt-in allowlisted HA service controls (`30/min` limit, `maxRedirects: 0`), HA `media_player.*`, and `<= 1.5 MB` raster LAN camera snapshots (magic-byte verified). |
+| **`/api/reader`** & **`/api/web-proxy`** | Extracts article HTML (`4 MB`, `Content-Type` `415` guard, `linkedom` linear DOM pass + `DOMPurify` with `ALLOW_DATA_ATTR: false`), or serves `sandbox allow-scripts allow-forms; frame-ancestors 'self'` web previews (`5 MB`, without `allow-popups`, parent-validated `postMessage` links, `60/min` limit). |
+| **`/api/metadata`** | Extracts OpenGraph metadata (`checkPublicHttpsUrl` images), wishlist pricing, and Schema.org `Recipe` JSON-LD (`depth <= 16`). |
+| **`/api/gphotos`** & **`/api/gdrive`** | Resolves Google Photos shared albums (`snAcKc` RPC via **`POST` JSON bodies** or `GET`) and Google Drive shared folders (`?rescan=1` cache-bypass) while keeping secret album links out of query strings. |
 
-*   **SSRF Security & `server/addressGuard.ts`**: All outbound fetches route through `functions/_shared/fetchExternal.ts`—allowing public HTTPS only by default, checking every redirect hop, enforcing `Origin` + `Sec-Fetch-Site` guards on `POST` routes, and inspecting resolved IPs (`addressGuard.ts` `undici` dispatcher) so even DNS names pointing at private/loopback/metadata IPs (`127.0.0.1.nip.io`) are blocked cleanly.
+*   **SSRF Security, DNS-Rebinding Gate & Resource Bounds (`fetchExternal.ts`, `server/index.ts`, `server/addressGuard.ts`)**: All outbound fetches enforce public HTTPS only by default (`guardedFetchPublic` at hop 0, verifying every redirect hop and resolved IPv4/IPv6 address via `addressGuard` to block loopback, link-local, NAT64/Teredo/6to4, and cloud metadata IPs), backed by a **12-request `/api/*` concurrency semaphore** (`503` + `Retry-After: 5`), `server.maxConnections = 128`, a `240/min` global API rate-limit bucket, async gzip on `/api/*` payloads `>= 1024 B` (capped at `2 MB`), `Origin` / `Sec-Fetch-Site` guards, and the `AsyncLocalStorage` `mayReachHomeNetwork` DNS-rebinding gate for `AMBIENTLY_ALLOW_PRIVATE_FEEDS=true` deployments.
 
 ---
 

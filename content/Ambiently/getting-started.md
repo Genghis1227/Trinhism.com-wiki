@@ -65,10 +65,10 @@ Under **Settings → Household**, create `Parent` and `Kid` profiles shared acro
 *   Pick from calm low-arousal colors and preset icons or custom keyboard emojis.
 *   Upload photos—including iOS 17/18 **`.HEIC` / `.HEIF`** images decoded client-side via `libheif-js`—and frame them with the interactive circular **Avatar Cropper** (`1×`–`3×` zoom, `90°` rotation) into lightweight `256×256` WebP avatars.
 
-### Kid-Proof 4-Digit PIN Lock
-*   Secured with salted **PBKDF2-SHA-256 (`120,000` iterations)** and exponential brute-force cooldowns starting on the 5th wrong entry (with double-entry confirmation when setting/changing PINs).
-*   Locks widget dragging/editing and prompts before opening **Settings**, **Household Sharing**, **Widget/Plex Settings**, **Photo Sources**, **Carousel/Snap**, **Dock Visibility**, **Parent Chore Drawer**, or protected Home Assistant entities (`lock.*`, `cover.*`, `alarm_control_panel.*`), keeping the Settings gear visible with a **corner lock badge**.
-*   Device-local PIN hashes never leave your device (`pinHash` is stripped from Cloud Sync and `.json` exports). If signed into Cloud Sync and locked out, use **Forgot PIN?** on the PIN pad for an email recovery code.
+### Kid-Proof 4- or 6-Digit Parent PIN Lock
+*   Secured with salted **PBKDF2-SHA-256 (`120,000` iterations)** (`pinLength?: 4 | 6`, backward-compatible with existing 4-digit PINs) and exponential brute-force cooldowns starting on the 5th wrong entry (with double-entry confirmation when setting or changing PINs).
+*   Locks widget dragging/editing cleanly across Desktop Corkboards and Mobile Companion feeds (blocking locked kiosk config writes, note/timer spawns, and deletions), gates the **`\`** dock-visibility toggle behind Parent PIN verification, and prompts before opening **Settings**, **Household Sharing**, **Widget/Plex Settings**, **Photo Sources**, **Carousel/Snap**, **Parent Chore Drawer**, or sensitive Home Assistant entities (`lock.*`, `cover.*`, `alarm_control_panel.*`, where Parent PIN is always enforced), keeping the Settings gear visible with a **corner lock badge**.
+*   Device-local PIN hashes never leave your device (`pinHash` is stripped from Cloud Sync and `.json` exports, and backup restores preserve local PIN locks). If signed into Cloud Sync and locked out, use **Forgot PIN?** on the PIN pad for an email recovery code (protected by opt-in Cloudflare Turnstile when enabled).
 
 ### Idle Screensaver, Night Mode, GPU Mode & External Links Policy
 *   **Idle Photo / Canvas Screensaver Mode** (`Settings → Display & Kiosk`): Choose an inactivity timeout (`Off`, `5m`, `10m`, `15m`, `30m`) and pick between:
@@ -77,7 +77,7 @@ Under **Settings → Household**, create `Parent` and `Kid` profiles shared acro
 *   **Scheduled Night Mode & Burn-In Protection**: Configure evening sleep and wake schedules (`22:00` – `07:00`) or manual triggers across **OLED Clock Mode** (pitch-black `#000000` with a dim red clock shifting `±15px` every 60s while pausing background polling/video loops) or **Dim Overlay Mode** (`40%`–`95%`).
 *   **Screen Wake Lock & Canvas Density**: Keeps wall screens awake and scales canvas density independently (`75%`, `100%`, `125%`, `150%`) while pinning the Navigation Dock and Settings modals at `100%`.
 *   **Low-Power Kiosk GPU Mode**: Toggle **Reduce Blur & GPU Effects** in **Settings → Display & Kiosk** to disable `backdrop-filter` glass blurs across cards and bars for cool 60fps performance on Raspberry Pi and 4K TVs.
-*   **External Browser Links Policy**: Choose *Auto (Kiosk-Safe)* (hides browser escape links on fullscreen/PIN-locked kiosks in favor of **Open on Phone (QR)**), *Always Allow*, or *Kiosk QR Only*.
+*   **External Browser Links Policy**: Choose *Auto (Kiosk-Safe)* (hides browser escape links on fullscreen/PIN-locked kiosks in favor of **Open on Phone (QR)**), *Always Allow* (yields cleanly when Kiosk PIN Lock is active), or *Kiosk QR Only*.
 
 ---
 
@@ -87,4 +87,4 @@ Under **Settings → Household**, create `Parent` and `Kid` profiles shared acro
 2.  **Tier 2 — Real-Time PC Auto-Sync & `.json` Backups**:
     *   On Chromium desktop browsers, connect an `ambiently-data.json` file via **Settings → Backup & System** (**File System Access API**) for debounced automatic file snapshots—ideal inside **Dropbox, Google Drive, OneDrive, Nextcloud, or Synology Drive** folders.
     *   On any OS/browser, use 1-click **Export Backup** and **Restore from File** (including `vault://local-media:*` uploaded images, while excluding sensitive `pinHash` and Wi-Fi/HA credentials).
-3.  **Tier 3 — Optional Cloud Sync (`Supabase`)**: Sign in via passwordless email code/magic link for live WebSocket multi-device sync, incremental dirty-scope pushes, **Household Email Invitations**, and authoritative **Restore from Cloud** semantics (while keeping device-local PINs, Display Room filters, and `db.vault` Wi-Fi/Home Assistant secrets isolated on each device).
+3.  **Tier 3 — Optional Cloud Sync (`Supabase`)**: Sign in via passwordless email code/magic link (**PKCE flow**, with optional **Cloudflare Turnstile** bot verification when `TURNSTILE_SITE_KEY` is configured) for live WebSocket multi-device sync, incremental dirty-scope pushes, **Household Email Invitations** (`ShareBoardModal` featuring a **`Viewer (Read-Only)` vs. `Editor`** role selector and explicit board-switch confirmation dialog), and authoritative **Restore from Cloud** semantics (while keeping device-local PINs, Display Room filters, and `db.vault` Wi-Fi/Home Assistant secrets isolated on each device).

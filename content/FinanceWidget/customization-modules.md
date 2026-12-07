@@ -23,15 +23,14 @@ For a minimalist look that sits quietly on your desktop background:
 
 ---
 
-## 🔄 Google Sign-In & Beta Site Layout Optimization
+## 🔄 Dedicated Google Sign-In Window
 
-By combining **Google Account Sign-In** with FinanceWidget's WebView2 sandbox, you can authenticate your Google session to enable a much better layout rendering on the Google Finance Beta Site.
+Authenticate safely in an isolated sign-in window (`v1.1.0`+) without navigating away from or disrupting any of your live ticker charts.
 
 ### Connecting Your Google Account
-1.  Right-click any open widget and select **Login to Google**.
-2.  Follow the standard prompts to log in securely.
-3.  Once authenticated, right-click the widget again and select **Return to Finance**. The widget will resume rendering the chart using your logged-in Google session cookies.
-4.  Your sign-in status and cookies persist across application restarts, ensuring a stable layout representation.
+1.  Right-click any open widget **or** the **FinanceWidget System Tray Icon** and select **Sign in to Google**.
+2.  Sign in inside the dedicated Google authentication window.
+3.  Once sign-in finishes, the window **closes automatically** and refreshes all active widgets using your persisted WebView2 session.
 
 ---
 
@@ -57,5 +56,5 @@ When adding a new widget from the system tray or widget context menu:
 ## 🔔 Release Notes, Updates & Open Source
 
 *   **Check for Updates & Release Notes**: Check for newer GitHub releases or read version-specific release notes from any widget's context menu or the System Tray icon.
-*   **MIT License**: FinanceWidget `v1.0.0` is open-source under the MIT License at [github.com/Genghis1227/FinanceWidget](https://github.com/Genghis1227/FinanceWidget).
+*   **MIT License**: FinanceWidget `v1.1.1` is open-source under the MIT License at [github.com/Genghis1227/FinanceWidget](https://github.com/Genghis1227/FinanceWidget).
 

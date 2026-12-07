@@ -28,7 +28,7 @@ CuratedLists bridges the gap between casual personal wishlists and professional 
 Standard note-taking apps and generic spreadsheets lack sensory rigor, while mainstream review platforms are plagued by advertising noise and uncalibrated 5-star ratings. CuratedLists provides:
 
 *   🍷 **Calibrated Sensory Rosters**: Define custom weighted criteria (e.g., Aroma, Acidity, Finish, Body) with flexible 1–5 or 1–10 scoring scales (with 0.25, 0.5, or 1.0 step granularity) and automatic composite scoring.
-*   👥 **Real-Time Collaborative Tasting Rooms**: Host live sensory flights with collision-resistant 6-character room codes (`/tasting/[code]`). Features **Blind Tasting Mode** to mask brand names/photos, multi-judge radar polygon overlays, and automated Group Consensus Index calculation.
+*   👥 **Real-Time Collaborative Tasting Rooms**: Host live sensory flights with collision-resistant 6-character room codes (`/tasting/[code]`). Features **Blind Tasting Mode** to mask brand names/photos, multi-judge radar polygon overlays, **weighted tasting consensus**, and browser-bound **Guest Seats** (allowing guests to join without an account and claim scores later).
 *   📷 **Universal Barcode Scanner & 3-Tier Edge Cache**: Instant camera-based UPC/EAN barcode scanning backed by an ultra-fast 3-tier distributed cache (Upstash Redis L1 &rarr; Supabase PostgreSQL L2 &rarr; Open Food Facts L3).
 *   🌐 **SSRF-Guarded OpenGraph Scraper**: Automatic URL metadata ingestion with domain-specific archetype enhancements for Steam games, Google/Apple Maps places, and YouTube/Spotify media.
 *   🥇 **Multi-Dimensional Leaderboards**: Upstash Redis-cached leaderboards ranking top curators across 6 competitive dimensions and rosters across 4 performance dimensions.
@@ -41,7 +41,7 @@ Standard note-taking apps and generic spreadsheets lack sensory rigor, while mai
 
 *   🚀 **[Getting Started](/wiki/curatedlists/getting-started/)**: Account setup, vanity handles, choosing roster archetypes, scoring criteria configuration, item ingestion, and managing your "Want to Try" backlog.
 *   🧠 **[Features & Sensory Capabilities](/wiki/curatedlists/features-rosters/)**: Spider radar geometry, normalized scoring, real-time blind tasting rooms, crowdsourced community commons, barcode scanner, and URL scrapers.
-*   ⚙️ **[Architecture & Technology Stack](/wiki/curatedlists/architecture-tech/)**: Next.js 15 App Router, React 19, Cloudflare Pages Edge Runtime, Supabase PostgreSQL with RLS, Upstash Redis caching, and Tailwind CSS 4 dual themes.
+*   ⚙️ **[Architecture & Technology Stack](/wiki/curatedlists/architecture-tech/)**: Next.js 16 App Router, React 19, Cloudflare Workers via `vinext` (`@vinext/cloudflare`), `src/proxy.ts`, Node.js 22+, Supabase PostgreSQL with RLS, Upstash Redis caching, and Tailwind CSS 4 dual themes.
 
 ---
 
